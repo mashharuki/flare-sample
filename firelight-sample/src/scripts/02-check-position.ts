@@ -27,6 +27,9 @@ import {
 /** 何ピリオド前までさかのぼって引き出しリクエストを探すか */
 const LOOKBACK_PERIODS = 10n;
 
+/**
+ * メイン関数
+ */
 async function main() {
 	console.log("=== Firelight ポジション確認 ===\n");
 
@@ -40,11 +43,14 @@ async function main() {
 	console.log(`アカウント : ${account}`);
 	console.log(`ボールト   : ${vault.address}\n`);
 
+	// ── 0. ボールトの資産 (FXRP) とシェア (stXRP) の情報 ─────────────────────────────
 	const assetAddress = await publicClient.readContract({
 		address: vault.address,
 		abi: FIRELIGHT_VAULT_ABI,
 		functionName: "asset",
 	});
+
+	// FXRP のシンボルと小数点桁数、stXRP の小数点桁数をまとめて取得
 	const [assetSymbol, assetDecimals, shareDecimals] = await Promise.all([
 		publicClient.readContract({
 			address: assetAddress,

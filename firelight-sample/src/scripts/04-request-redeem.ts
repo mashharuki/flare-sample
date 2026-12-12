@@ -37,14 +37,20 @@ import {
 /** 引き出しリクエストを出す stXRP の量（人が読む単位） */
 const REDEEM_SHARES = "0.5";
 
+/**
+ * メイン関数
+ * @returns 
+ */
 async function main() {
 	console.log("=== Firelight 引き出しリクエスト（redeem） ===");
 	console.log(DRY_RUN ? "モード: DRY RUN（送信なし）\n" : "モード: 実行\n");
 
 	const walletClient = getWalletClient();
 	const account = walletClient.account.address;
+	// ── 0. ボールトの情報を取得 ─────────────────────────────────────────────s
 	const vault = await resolveFirelightVault();
 
+	// ── 1. 引き出しリクエストの量を計算 ─────────────────────────────────────
 	const shareDecimals = await publicClient.readContract({
 		address: vault.address,
 		abi: FIRELIGHT_VAULT_ABI,

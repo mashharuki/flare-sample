@@ -14,7 +14,9 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 
-/** Flare Coston2 テストネット (Chain ID: 114) */
+/** 
+ * Flare Coston2 テストネット (Chain ID: 114)
+ */
 export const coston2 = defineChain({
 	id: 114,
 	name: "Flare Testnet Coston2",
@@ -35,7 +37,9 @@ export const coston2 = defineChain({
 	},
 });
 
-/** Coston2 に接続した viem パブリッククライアント */
+/** 
+ * Coston2 に接続した viem パブリッククライアント
+ */
 export const publicClient = createPublicClient({
 	chain: coston2,
 	transport: http(),

@@ -50,7 +50,10 @@ type FirelightInstructionId =
 
 // ─── エンコード / デコード ─────────────────────────────────────────────
 
-/** 数値を byteLen バイトの hex（0 埋め）にする。桁あふれはエラー */
+/** 
+ * 数値を byteLen バイトの hex（0 埋め）にする。
+ * 桁あふれはエラー
+ */
 function toHexBytes(value: bigint, byteLen: number): string {
 	const max = (1n << BigInt(byteLen * 8)) - 1n;
 	if (value < 0n || value > max) {
@@ -83,7 +86,9 @@ function encodeFirelightInstruction(
 	return `0x${hex}`;
 }
 
-/** 32 バイトのリファレンスを読み戻す（XRPL の memo を確認するときに使う） */
+/** 
+ * 32 バイトのリファレンスを読み戻す（XRPL の memo を確認するときに使う）
+ */
 function decodeFirelightInstruction(ref: `0x${string}`) {
 	const hex = ref.slice(2);
 	if (hex.length !== 64) {
@@ -107,6 +112,9 @@ const NAMES: Record<number, string> = {
 
 // ─── 実行例 ───────────────────────────────────────────────────────────
 
+/**
+ * メイン関数
+ */
 async function main() {
 	console.log("=== Smart Accounts: Firelight 命令のエンコード ===\n");
 

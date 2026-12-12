@@ -37,6 +37,10 @@ import {
 /** 預ける FXRP の量（人が読む単位）。小さめにしておく */
 const DEPOSIT_AMOUNT = "1";
 
+/**
+ * メイン関数
+ * @returns 
+ */
 async function main() {
 	console.log("=== Firelight に預ける（deposit） ===");
 	console.log(DRY_RUN ? "モード: DRY RUN（送信なし）\n" : "モード: 実行\n");
@@ -152,6 +156,7 @@ async function main() {
 	}
 
 	if (needsApprove) {
+		// Approve が必要な場合は、まず approve を送信して待つ
 		const approveHash = await walletClient.writeContract({
 			address: assetAddress,
 			abi: ASSET_ABI,

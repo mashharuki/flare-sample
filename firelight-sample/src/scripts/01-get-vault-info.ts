@@ -27,6 +27,10 @@ import {
 	resolveFirelightVault,
 } from "../constants.js";
 
+/**
+ * main 関数
+ *  - Firelight ボールトの状態を読み取り、コンソールに出力する
+ */
 async function main() {
 	console.log("=== Firelight ボールトの状態 ===\n");
 

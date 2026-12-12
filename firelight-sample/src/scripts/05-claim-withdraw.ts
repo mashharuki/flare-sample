@@ -30,6 +30,10 @@ import {
 /** 何ピリオド前までさかのぼるか */
 const LOOKBACK_PERIODS = 10n;
 
+/**
+ * メイン関数
+ * @returns 
+ */
 async function main() {
 	console.log("=== Firelight 引き出しの受け取り（claimWithdraw） ===");
 	console.log(DRY_RUN ? "モード: DRY RUN（送信なし）\n" : "モード: 実行\n");
