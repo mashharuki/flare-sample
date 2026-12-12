@@ -9,6 +9,7 @@ This repository (`flare-sample`) is a Flare Network verification/tutorial worksp
 - **`hardhat-sample/`** — Hardhat 3 + Viem + TypeScript + Bun smart contract project targeting Flare Network
 - **`fxrp-sample/`** — FAssets (FXRP) integration scripts using Viem + Biome
 - **`aa-wallet-sample/`** — Flare Smart Accounts (Account Abstraction) starter project using Viem + XRPL + Biome
+- **`firelight-sample/`** — Firelight (stXRP ERC-4626 vault) learning scripts using Viem + Biome
 
 ## hardhat-sample
 
@@ -162,3 +163,44 @@ bun run format
 
 XRPL Testnet faucet: https://xrpl.org/resources/dev-tools/xrp-faucets  
 Flare Smart Accounts docs: https://dev.flare.network/smart-accounts/
+
+## firelight-sample
+
+Learning scripts for the Firelight vault (deposit FXRP, receive stXRP) on Coston2. Write scripts default to `DRY_RUN=true`.
+
+### Setup
+
+```bash
+cd firelight-sample
+bun install
+cp .env.example .env  # set ACCOUNT_ADDRESS (read-only) or PRIVATE_KEY (testnet only)
+```
+
+### Common Commands
+
+```bash
+# Read-only
+bun run 01:vault-info          # vault address, total assets, stXRP rate, periods
+bun run 02:check-position      # stXRP balance, maxDeposit/maxRedeem, pending withdrawals
+
+# Writes (DRY RUN unless DRY_RUN=false)
+bun run 03:deposit             # approve + deposit
+bun run 04:request-redeem      # redeem -> withdrawal request for the current period
+bun run 05:claim-withdraw      # claimWithdraw(period) for finished periods
+
+# No network writes
+bun run 06:encode-instructions # Smart Accounts Firelight instructions 0x11/0x12/0x13
+
+bun run typecheck
+bun run format
+```
+
+### Architecture
+
+- `src/client.ts` — Viem public client and `getWalletClient()` for Coston2
+- `src/constants.ts` — Firelight vault ABI (ERC-4626 + period/withdrawal functions), `resolveFirelightVault()` (env override, else `MasterAccountController.getVaults()` with `vaultType = 1`)
+- `src/scripts/` — Step-by-step learning scripts
+
+Firelight `redeem`/`withdraw` create a withdrawal request for the current period and burn shares; assets are claimed with `claimWithdraw(period)` after that period ends.
+
+Firelight docs: https://dev.flare.network/fxrp/firelight

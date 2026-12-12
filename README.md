@@ -233,6 +233,7 @@ FAssets v1.3（2026 年 4 月）以降の標準ミントは、XRPL 上で Core V
 | `hardhat-sample/` | Hardhat 3 + Viem + TypeScript + Bun による Counter コントラクト。Coston2 / Songbird へのデプロイ・タスク実行を検証 |
 | `fxrp-sample/` | FAssets（FXRP）統合スクリプト。XRPL 上でのエージェント選択・担保予約・転送フローを Viem + Biome で実装 |
 | `aa-wallet-sample/` | Flare Smart Accounts スターター。XRPL アドレスから Flare スマートアカウントを取得し、Payment Reference 経由で FXRP 操作を実行 |
+| `firelight-sample/` | Firelight（stXRP）ボールトの学習用スクリプト。ボールト状態の読み取り、deposit → redeem → claimWithdraw の流れ（DRY RUN デフォルト）、Smart Accounts 命令のエンコードを Viem + Biome で実装 |
 
 各サブプロジェクトの詳細なセットアップ・コマンドは [AGENTS.md](./AGENTS.md) を参照してください。
 
