@@ -155,10 +155,18 @@ async function renderChecks() {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 720 });
   const consoleErrors = [];
+  report.skippedTransitions = 0;
   page.on("console", (m) => {
     if (m.type() === "error") consoleErrors.push(m.text());
   });
-  page.on("pageerror", (e) => consoleErrors.push(e.message));
+  page.on("pageerror", (e) => {
+    // ハッシュ移動でMarpが明示的に取り消した遷移。移動先は各スライドの検査で確認する。
+    if (e.name === "DOMException" && e.message === "AbortError: Transition was skipped. skipTransition() called") {
+      report.skippedTransitions++;
+      return;
+    }
+    consoleErrors.push(e.message);
+  });
   page.on("requestfailed", (r) => consoleErrors.push(`読み込み失敗: ${r.url()}`));
   const external = [];
   page.on("request", (r) => {

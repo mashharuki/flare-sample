@@ -21,11 +21,11 @@ Flare Japan の4回目のX Space（60分のAMA）で使う、Firelight を解説
 | `scripts/build.mjs` | HTML、PDF、ノートを作るスクリプト |
 | `scripts/validate.mjs` | 検査とスクリーンショット作成のスクリプト |
 
-`simulator/index.html`（任意の項目）は今回は作っていません。図は `slides.md` の中のSVGとHTMLで描き、人物などのイラスト15点は `assets/illust/` にあるオリジナルのSVGです。
+`simulator/index.html`（任意の項目）は今回は作っていません。図は `slides.md` の中のSVGとHTMLで描いています。
 
 ### イラストの差し替え（いらすとや）
 
-`assets/images/irasutoya/<名前>.png`（例：`safe.png`）を置くと、ビルド時に `assets/illust/<名前>.svg` の代わりに使われます。候補の素材ページと手順は `assets/illust/IRASUTOYA.md` を見てください。画像はビルド時にHTMLへ埋め込まれるので、外部URLには依存しません。
+発表用HTMLと配布用PDFには、いらすとやの挿絵12点を使用しています。素材の入手元と再ビルド手順は [挿絵の一覧](assets/illust/IRASUTOYA.md) を参照してください。PNGを `assets/images/irasutoya/` に置くと、ビルド時に同名のSVGから差し替わります。PNGがない場合は `assets/illust/` のSVGが使われます。HTMLでは画像を埋め込むため、発表時に外部への接続は不要です。
 
 ### v2レビュー（2026-12-13）の変更点
 
@@ -35,7 +35,7 @@ Flare Japan の4回目のX Space（60分のAMA）で使う、Firelight を解説
 
 ## 準備
 
-[Bun](https://bun.sh/) 1.x と、Chrome または Chromium が必要です。
+[Bun](https://bun.sh/) 1.4.5 と、Chrome または Chromium が必要です。
 
 ```bash
 cd docs/firelight-ama

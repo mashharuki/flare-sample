@@ -2,3 +2,4 @@ node_modules/
 .build/
 screenshots/
 .slides.build.md
+/assets/images/irasutoya/*.png
