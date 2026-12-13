@@ -59,7 +59,7 @@ cp .env.example .env
 ハードコードせず、次の順で決めます（`src/constants.ts` の `resolveFirelightVault`）。
 
 1. `.env` の `FIRELIGHT_VAULT_ADDRESS`（手動指定）
-2. `FlareContractsRegistry` → `MasterAccountController.getVaults()` で `vaultType = 1`（Firelight）のもの
+2. `FlareContractsRegistry` → `MasterAccountController.vaults()` で `vaultType = 1`（Firelight）のもの
 
 2 の方法だと Smart Accounts の命令で使う `vaultId` も一緒に分かります。
 

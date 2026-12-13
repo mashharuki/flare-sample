@@ -73,7 +73,7 @@ async function main() {
   const vaults = await publicClient.readContract({
     address: controllerAddress,
     abi: MASTER_ACCOUNT_CONTROLLER_ABI,
-    functionName: "getVaults",
+    functionName: "vaults",
     args: [],
   });
 
@@ -92,7 +92,7 @@ async function main() {
       let vaultBalance: bigint;
       try {
         vaultBalance = await publicClient.readContract({
-          address: vault.addr as Address,
+          address: vault.vaultAddress,
           abi: erc4626Abi,
           functionName: "balanceOf",
           args: [smartAccount],
@@ -101,7 +101,7 @@ async function main() {
         vaultBalance = 0n;
       }
 
-      console.log(`  [${typeName}] ID: ${vault.id}, アドレス: ${vault.addr}`);
+      console.log(`  [${typeName}] ID: ${vault.vaultId}, アドレス: ${vault.vaultAddress}`);
       console.log(`    残高: ${vaultBalance} (raw)`);
     }
   }

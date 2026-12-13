@@ -213,7 +213,7 @@ bun run typecheck
 
 ### Architecture
 
-- `src/constants.ts` — Firelight vault ABI (ERC-4626 + period/withdrawal functions), `resolveFirelightVault()` (env override, else `MasterAccountController.getVaults()` with `vaultType = 1`)
+- `src/constants.ts` — Firelight vault ABI (ERC-4626 + period/withdrawal functions), `resolveFirelightVault()` (env override, else `MasterAccountController.vaults()` with `vaultType = 1`)
 - `src/scripts/` — Step-by-step learning scripts
 
 Firelight `redeem`/`withdraw` create a withdrawal request for the current period and burn shares; assets are claimed with `claimWithdraw(period)` after that period ends.

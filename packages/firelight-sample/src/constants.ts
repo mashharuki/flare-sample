@@ -12,7 +12,7 @@
  *   - ピリオドが終わった後に claimWithdraw(period) で FXRP を受け取る。
  *
  * アドレスはハードコードせず、FlareContractsRegistry →
- * MasterAccountController.getVaults() の順で取得する（vaultType 1 = Firelight）。
+ * MasterAccountController.vaults() の順で取得する（vaultType 1 = Firelight）。
  *
  * 公式ドキュメント:
  *   https://dev.flare.network/fxrp/firelight
@@ -28,7 +28,7 @@ import { type Address, erc20Abi, erc4626Abi, getAddress } from "viem";
 
 // ─── 定数 ────────────────────────────────────────────────────────────────────
 
-/** MasterAccountController.getVaults() の vaultType で Firelight を表す値 */
+/** MasterAccountController.vaults() の vaultType で Firelight を表す値 */
 export const VAULT_TYPE_FIRELIGHT = 1;
 
 // ─── ABIs ────────────────────────────────────────────────────────────────────
@@ -141,7 +141,7 @@ export type FirelightVaultRef = {
  * Firelight ボールトのアドレスを決める。
  *
  * 1. .env の FIRELIGHT_VAULT_ADDRESS があればそれを使う
- * 2. なければ MasterAccountController.getVaults() から vaultType=1 を探す
+ * 2. なければ MasterAccountController.vaults() から vaultType=1 を探す
  */
 export async function resolveFirelightVault(): Promise<FirelightVaultRef> {
   const fromEnv = process.env.FIRELIGHT_VAULT_ADDRESS;
@@ -153,7 +153,7 @@ export async function resolveFirelightVault(): Promise<FirelightVaultRef> {
   const vaults = await publicClient.readContract({
     address: controller,
     abi: MASTER_ACCOUNT_CONTROLLER_ABI,
-    functionName: "getVaults",
+    functionName: "vaults",
   });
 
   const firelight = vaults.find((v) => v.vaultType === VAULT_TYPE_FIRELIGHT);
@@ -162,7 +162,7 @@ export async function resolveFirelightVault(): Promise<FirelightVaultRef> {
       "MasterAccountController に Firelight ボールトが登録されていません。FIRELIGHT_VAULT_ADDRESS を .env で指定してください。",
     );
   }
-  return { address: firelight.addr, vaultId: firelight.id };
+  return { address: firelight.vaultAddress, vaultId: firelight.vaultId };
 }
 
 /** UNIX 秒を日本時間の文字列にする */

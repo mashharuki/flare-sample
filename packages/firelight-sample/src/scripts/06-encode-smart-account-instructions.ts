@@ -10,7 +10,7 @@
  *       0x12 = redeem        （引き出しリクエスト）
  *       0x13 = claimWithdraw （ピリオド終了後に受け取る）
  *     0x10（担保予約 + deposit）は legacy。FAssets でミントしてから 0x11 が推奨
- *   - vaultId は MasterAccountController.getVaults() に登録された ID
+ *   - vaultId は MasterAccountController.vaults() に登録された ID
  *
  * 32 バイトの並び（公式ドキュメントの説明より、0 始まり）:
  *   Byte 0      : 命令 ID（0x11 / 0x12 / 0x13）

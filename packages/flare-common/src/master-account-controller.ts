@@ -21,7 +21,8 @@ export const MASTER_ACCOUNT_CONTROLLER_ABI = [
     outputs: [{ name: "", type: "string[]" }],
   },
   {
-    name: "getVaults",
+    // ReaderFacet.vaults()。getVaults() は 3 つの配列を返すため、タプル配列で受け取れる vaults() を使う
+    name: "vaults",
     type: "function",
     stateMutability: "view",
     inputs: [],
@@ -30,8 +31,8 @@ export const MASTER_ACCOUNT_CONTROLLER_ABI = [
         name: "",
         type: "tuple[]",
         components: [
-          { name: "id", type: "uint256" },
-          { name: "addr", type: "address" },
+          { name: "vaultId", type: "uint256" },
+          { name: "vaultAddress", type: "address" },
           { name: "vaultType", type: "uint8" },
         ],
       },
