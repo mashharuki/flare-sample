@@ -4,18 +4,41 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-This repository (`flare-sample`) is a Flare Network verification/tutorial workspace. Currently contains these sub-projects:
+This repository (`flare-sample`) is a Flare Network verification/tutorial workspace organized as a **Bun workspaces monorepo** (all workspaces live under `packages/`). Run `bun install` once at the repository root (it creates a single root `bun.lock`; per-project lockfiles no longer exist). Currently contains these workspaces:
 
-- **`hardhat-sample/`** — Hardhat 3 + Viem + TypeScript + Bun smart contract project targeting Flare Network
-- **`fxrp-sample/`** — FAssets (FXRP) integration scripts using Viem + Biome
-- **`aa-wallet-sample/`** — Flare Smart Accounts (Account Abstraction) starter project using Viem + XRPL + Biome
+- **`packages/flare-common/`** (`@flare-sample/common`) — Shared utilities: Coston2 chain/`publicClient`, `createFlareWalletClient()`, env helpers (`DRY_RUN`, `requireEnv`, `resolveAddressFromEnv`), FlareContractsRegistry lookup (`getContractAddress`), `MASTER_ACCOUNT_CONTROLLER_ABI`, `runScript()`, and `@flare-sample/common/deployments` (Hardhat Ignition address loader)
+- **`packages/hardhat-sample/`** — Hardhat 3 + Viem + TypeScript + Bun smart contract project targeting Flare Network
+- **`packages/fxrp-sample/`** — FAssets (FXRP) integration scripts using Viem + Biome
+- **`packages/aa-wallet-sample/`** — Flare Smart Accounts (Account Abstraction) starter project using Viem + XRPL + Biome
+- **`packages/firelight-sample/`** — Firelight (stXRP ERC-4626 vault) learning scripts using Viem + Biome
+- **`packages/fdc-hello-world/`** — Flare Data Connector (FDC) Payment attestation end-to-end sample (Hardhat 3 + Viem + XRPL)
+
+`fullstack-sample-dapp/` is a separate pnpm workspace and is **not** part of the Bun workspaces.
+
+## Monorepo Tooling (run from the repository root)
+
+```bash
+bun install            # install all workspaces
+bun run check          # Biome lint + format check (TypeScript / JSON)
+bun run check:fix      # apply safe Biome fixes
+bun run format         # Biome format (TS/JSON) + Prettier (Solidity only)
+bun run typecheck      # tsc --noEmit in workspaces that define `typecheck`
+bun run knip           # unused files / exports / dependencies
+bun run jscpd          # duplicate code detection (threshold in .jscpd.json)
+bun run verify         # check + typecheck + knip + jscpd
+```
+
+- Formatting: 2-space indent, line width 100, double quotes (`biome.json`). Prettier handles `*.sol` only (`.prettierrc.json`).
+- Per-script `import "dotenv/config"` is no longer needed in projects that import `@flare-sample/common` (it loads `.env` from the current working directory).
+- Put code that two or more workspaces need into `packages/flare-common/` instead of copying it.
+- `typecheck` is not defined for `hardhat-sample` / `fdc-hello-world` because they have pre-existing type errors.
 
 ## hardhat-sample
 
 ### Setup
 
 ```bash
-cd hardhat-sample
+cd packages/hardhat-sample
 bun install
 cp .env.example .env  # then set PRIVATE_KEY=0x...
 ```
@@ -37,11 +60,7 @@ bun run test:solidity
 # Run only TypeScript/Node tests
 bun run test:node
 
-# Format code
-bun run format
-
-# Format check (CI)
-bun run format:check
+# Format / format check: run `bun run format` / `bun run format:check` from the repository root
 ```
 
 ### Deploy
@@ -52,7 +71,7 @@ bun run deploy:coston2    # Flare Coston2 testnet (Chain ID 114)
 bun run deploy:songbird   # Songbird (Chain ID 19)
 ```
 
-Deployed addresses are saved to `ignition/deployments/chain-{chainId}/deployed_addresses.json` and auto-loaded by tasks via `helpers/getDeployedAddress.ts`.
+Deployed addresses are saved to `ignition/deployments/chain-{chainId}/deployed_addresses.json` and auto-loaded by tasks via `@flare-sample/common/deployments` (`packages/flare-common/src/deployments.ts`).
 
 ### Contract Interaction Tasks (Coston2)
 
@@ -117,7 +136,7 @@ Flare Smart Accounts starter project. XRPL users can interact with the Flare cha
 ### Setup
 
 ```bash
-cd aa-wallet-sample
+cd packages/aa-wallet-sample
 bun install
 cp .env.example .env  # set XRPL_SEED and optionally PRIVATE_KEY
 ```
@@ -142,14 +161,12 @@ bun run 04:send-fxrp-transfer
 # Step 5: Register and encode a custom instruction
 bun run 05:custom-instruction
 
-# Format code
-bun run format
+# Format: run `bun run format` from the repository root
 ```
 
 ### Architecture
 
-- `src/client.ts` — Viem public/wallet client for Coston2
-- `src/constants.ts` — ABIs, contract addresses, `getMasterAccountControllerAddress()`
+- `src/utils/constants.ts` — ABIs, contract addresses, `getMasterAccountControllerAddress()` (Coston2 client and registry lookup come from `@flare-sample/common`)
 - `src/helpers/paymentRef.ts` — 32-byte payment reference encode/decode
 - `src/scripts/` — Step-by-step learning scripts
 
@@ -162,3 +179,43 @@ bun run format
 
 XRPL Testnet faucet: https://xrpl.org/resources/dev-tools/xrp-faucets  
 Flare Smart Accounts docs: https://dev.flare.network/smart-accounts/
+
+## firelight-sample
+
+Learning scripts for the Firelight vault (deposit FXRP, receive stXRP) on Coston2. Write scripts default to `DRY_RUN=true`.
+
+### Setup
+
+```bash
+cd packages/firelight-sample
+bun install
+cp .env.example .env  # set ACCOUNT_ADDRESS (read-only) or PRIVATE_KEY (testnet only)
+```
+
+### Common Commands
+
+```bash
+# Read-only
+bun run 01:vault-info          # vault address, total assets, stXRP rate, periods
+bun run 02:check-position      # stXRP balance, maxDeposit/maxRedeem, pending withdrawals
+
+# Writes (DRY RUN unless DRY_RUN=false)
+bun run 03:deposit             # approve + deposit
+bun run 04:request-redeem      # redeem -> withdrawal request for the current period
+bun run 05:claim-withdraw      # claimWithdraw(period) for finished periods
+
+# No network writes
+bun run 06:encode-instructions # Smart Accounts Firelight instructions 0x11/0x12/0x13
+
+bun run typecheck
+# Format: run `bun run format` from the repository root
+```
+
+### Architecture
+
+- `src/constants.ts` — Firelight vault ABI (ERC-4626 + period/withdrawal functions), `resolveFirelightVault()` (env override, else `MasterAccountController.vaults()` with `vaultType = 1`)
+- `src/scripts/` — Step-by-step learning scripts
+
+Firelight `redeem`/`withdraw` create a withdrawal request for the current period and burn shares; assets are claimed with `claimWithdraw(period)` after that period ends.
+
+Firelight docs: https://dev.flare.network/fxrp/firelight

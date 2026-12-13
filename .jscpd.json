@@ -1,0 +1,17 @@
+{
+  "path": ["packages"],
+  "format": ["typescript"],
+  "minLines": 5,
+  "minTokens": 50,
+  "threshold": 2,
+  "gitignore": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/artifacts/**",
+    "**/cache/**",
+    "**/typechain-types/**",
+    "**/ignition/deployments/**"
+  ],
+  "reporters": ["console"]
+}
