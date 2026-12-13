@@ -1,8 +1,8 @@
 export {
-  counterGetTask,
-  counterIncrementTask,
-  counterIncrementByTask,
   counterDecrementTask,
-  counterResetTask,
+  counterGetTask,
+  counterIncrementByTask,
+  counterIncrementTask,
   counterInfoTask,
+  counterResetTask,
 } from "./counter.js";

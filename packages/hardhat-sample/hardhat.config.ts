@@ -12,6 +12,14 @@ import {
 
 const { PRIVATE_KEY } = process.env;
 
+/** Flare 系 HTTP ネットワークの共通設定 */
+const httpNetwork = (url: string) => ({
+  type: "http" as const,
+  chainType: "generic" as const,
+  url,
+  accounts: [`${PRIVATE_KEY}`],
+});
+
 if (!PRIVATE_KEY) {
   throw new Error("PRIVATE_KEY is not set in the environment variables.");
 }
@@ -49,36 +57,16 @@ export default defineConfig({
     },
 
     // Flare Coston2 テストネット（Chain ID: 114）
-    coston2: {
-      type: "http",
-      chainType: "generic",
-      url: "https://coston2-api.flare.network/ext/C/rpc",
-      accounts: [`${PRIVATE_KEY}`],
-    },
+    coston2: httpNetwork("https://coston2-api.flare.network/ext/C/rpc"),
 
     // Flare Coston テストネット（Chain ID: 16）
-    coston: {
-      type: "http",
-      chainType: "generic",
-      url: "https://coston-api.flare.network/ext/C/rpc",
-      accounts: [`${PRIVATE_KEY}`],
-    },
+    coston: httpNetwork("https://coston-api.flare.network/ext/C/rpc"),
 
     // Songbird Canary ネットワーク（Chain ID: 19）
-    songbird: {
-      type: "http",
-      chainType: "generic",
-      url: "https://songbird-api.flare.network/ext/C/rpc",
-      accounts: [`${PRIVATE_KEY}`],
-    },
+    songbird: httpNetwork("https://songbird-api.flare.network/ext/C/rpc"),
 
     // Flare Mainnet（Chain ID: 14）
-    flare: {
-      type: "http",
-      chainType: "generic",
-      url: "https://flare-api.flare.network/ext/C/rpc",
-      accounts: [`${PRIVATE_KEY}`],
-    },
+    flare: httpNetwork("https://flare-api.flare.network/ext/C/rpc"),
   },
 
   test: {

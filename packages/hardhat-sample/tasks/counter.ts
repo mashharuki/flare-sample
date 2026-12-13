@@ -1,7 +1,19 @@
+import { getDeployedAddress, listDeployedContracts } from "@flare-sample/common/deployments";
 import { task } from "hardhat/config";
-import { getDeployedAddress, listDeployedContracts } from "../helpers/getDeployedAddress.js";
+import type { HardhatRuntimeEnvironment } from "hardhat/types/hre";
 
 const CONTRACT_ID = "CounterModule#Counter";
+
+/** ネットワークに接続し、デプロイ済みの Counter コントラクトを取得する */
+async function connectCounter(hre: HardhatRuntimeEnvironment) {
+  const { viem } = await hre.network.connect();
+  const publicClient = await viem.getPublicClient();
+  const chainId = await publicClient.getChainId();
+
+  const address = getDeployedAddress(CONTRACT_ID, chainId);
+  const counter = await viem.getContractAt("Counter", address);
+  return { publicClient, chainId, address, counter };
+}
 
 /**
  * 現在のカウント値を取得する
@@ -11,12 +23,7 @@ const CONTRACT_ID = "CounterModule#Counter";
  */
 export const counterGetTask = task("counter:get", "現在のカウント値を取得する")
   .setInlineAction(async (_, hre) => {
-    const { viem } = await hre.network.connect();
-    const publicClient = await viem.getPublicClient();
-    const chainId = await publicClient.getChainId();
-
-    const address = getDeployedAddress(CONTRACT_ID, chainId);
-    const counter = await viem.getContractAt("Counter", address);
+    const { publicClient, address, counter } = await connectCounter(hre);
     const count = await counter.read.count();
 
     console.log(`\nコントラクトアドレス: ${address}`);
@@ -32,12 +39,7 @@ export const counterGetTask = task("counter:get", "現在のカウント値を�
  */
 export const counterIncrementTask = task("counter:increment", "カウンターを1増やす")
   .setInlineAction(async (_, hre) => {
-    const { viem } = await hre.network.connect();
-    const publicClient = await viem.getPublicClient();
-    const chainId = await publicClient.getChainId();
-
-    const address = getDeployedAddress(CONTRACT_ID, chainId);
-    const counter = await viem.getContractAt("Counter", address);
+    const { publicClient, address, counter } = await connectCounter(hre);
 
     console.log(`\nコントラクトアドレス: ${address}`);
     const before = await counter.read.count();
@@ -73,12 +75,7 @@ export const counterIncrementByTask = task(
       throw new Error("amount は1以上の整数を指定してください。");
     }
 
-    const { viem } = await hre.network.connect();
-    const publicClient = await viem.getPublicClient();
-    const chainId = await publicClient.getChainId();
-
-    const address = getDeployedAddress(CONTRACT_ID, chainId);
-    const counter = await viem.getContractAt("Counter", address);
+    const { publicClient, address, counter } = await connectCounter(hre);
 
     console.log(`\nコントラクトアドレス: ${address}`);
     const before = await counter.read.count();
@@ -101,12 +98,7 @@ export const counterIncrementByTask = task(
  */
 export const counterDecrementTask = task("counter:decrement", "カウンターを1減らす")
   .setInlineAction(async (_, hre) => {
-    const { viem } = await hre.network.connect();
-    const publicClient = await viem.getPublicClient();
-    const chainId = await publicClient.getChainId();
-
-    const address = getDeployedAddress(CONTRACT_ID, chainId);
-    const counter = await viem.getContractAt("Counter", address);
+    const { publicClient, address, counter } = await connectCounter(hre);
 
     console.log(`\nコントラクトアドレス: ${address}`);
     const before = await counter.read.count();
@@ -133,12 +125,7 @@ export const counterDecrementTask = task("counter:decrement", "カウンター�
  */
 export const counterResetTask = task("counter:reset", "カウンターを0にリセットする（オーナーのみ）")
   .setInlineAction(async (_, hre) => {
-    const { viem } = await hre.network.connect();
-    const publicClient = await viem.getPublicClient();
-    const chainId = await publicClient.getChainId();
-
-    const address = getDeployedAddress(CONTRACT_ID, chainId);
-    const counter = await viem.getContractAt("Counter", address);
+    const { publicClient, address, counter } = await connectCounter(hre);
 
     console.log(`\nコントラクトアドレス: ${address}`);
     const before = await counter.read.count();

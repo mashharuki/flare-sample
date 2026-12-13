@@ -23,7 +23,7 @@ Flare Network（Coston2テストネット）にスマートコントラクトを
 ### 1. 依存関係のインストール
 
 ```bash
-cd hardhat-sample
+cd packages/hardhat-sample
 bun install
 ```
 
@@ -66,11 +66,7 @@ bun run test:node
 # ローカルノード起動
 bun run node
 
-# コードフォーマット
-bun run format
-
-# フォーマットチェック（CI用）
-bun run format:check
+# コードフォーマット / チェック（リポジトリルートで実行: bun run format / bun run format:check）
 ```
 
 ### デプロイ
@@ -132,8 +128,6 @@ hardhat-sample/
 │   ├── Counter.sol          # シンプルカウンターコントラクト
 │   ├── Counter.t.sol        # Solidityテスト（forge-std使用）
 │   └── SimpleStorage.sol    # テキスト・数値ストレージコントラクト
-├── helpers/
-│   └── getDeployedAddress.ts  # ignitionデプロイアドレス読み込みヘルパー
 ├── ignition/modules/
 │   ├── Counter.ts           # Counter デプロイモジュール
 │   └── SimpleStorage.ts     # SimpleStorage デプロイモジュール
@@ -209,7 +203,7 @@ bun run counter:get        # 現在値を確認
 
 ## ヘルパー: getDeployedAddress
 
-`helpers/getDeployedAddress.ts` はデプロイアドレスを動的に読み込む汎用ヘルパーです。
+`@flare-sample/common/deployments`（`packages/flare-common/src/deployments.ts`）はデプロイアドレスを動的に読み込む汎用ヘルパーです。
 独自タスクを追加する際にも再利用できます。
 
 ```typescript
@@ -217,7 +211,7 @@ import {
   getDeployedAddress,
   getAllDeployedAddresses,
   listDeployedContracts,
-} from "../helpers/getDeployedAddress.js";
+} from "@flare-sample/common/deployments";
 
 // 特定コントラクトのアドレスを取得
 const address = getDeployedAddress("CounterModule#Counter", 114);
