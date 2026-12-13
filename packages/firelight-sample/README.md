@@ -38,7 +38,7 @@ Flare 上の **Firelight**（FXRP を預けて stXRP を受け取るボールト
 ## セットアップ
 
 ```bash
-cd firelight-sample
+cd packages/firelight-sample
 bun install
 cp .env.example .env
 ```

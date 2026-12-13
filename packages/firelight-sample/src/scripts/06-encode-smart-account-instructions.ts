@@ -34,32 +34,32 @@
  * 参考: https://dev.flare.network/smart-accounts/fasset-instructions
  */
 
+import { runScript } from "@flare-sample/common";
 import { resolveFirelightVault } from "../constants.js";
 
 // ─── 命令 ID ──────────────────────────────────────────────────────────
 const FirelightInstruction = {
-	/** legacy: 担保予約 + デポジット（新規実装では使わない） */
-	CR_DEPOSIT_LEGACY: 0x10,
-	DEPOSIT: 0x11,
-	REDEEM: 0x12,
-	CLAIM_WITHDRAW: 0x13,
+  /** legacy: 担保予約 + デポジット（新規実装では使わない） */
+  CR_DEPOSIT_LEGACY: 0x10,
+  DEPOSIT: 0x11,
+  REDEEM: 0x12,
+  CLAIM_WITHDRAW: 0x13,
 } as const;
 
-type FirelightInstructionId =
-	(typeof FirelightInstruction)[keyof typeof FirelightInstruction];
+type FirelightInstructionId = (typeof FirelightInstruction)[keyof typeof FirelightInstruction];
 
 // ─── エンコード / デコード ─────────────────────────────────────────────
 
-/** 
+/**
  * 数値を byteLen バイトの hex（0 埋め）にする。
  * 桁あふれはエラー
  */
 function toHexBytes(value: bigint, byteLen: number): string {
-	const max = (1n << BigInt(byteLen * 8)) - 1n;
-	if (value < 0n || value > max) {
-		throw new Error(`${value} は ${byteLen} バイトに収まりません`);
-	}
-	return value.toString(16).padStart(byteLen * 2, "0");
+  const max = (1n << BigInt(byteLen * 8)) - 1n;
+  if (value < 0n || value > max) {
+    throw new Error(`${value} は ${byteLen} バイトに収まりません`);
+  }
+  return value.toString(16).padStart(byteLen * 2, "0");
 }
 
 /**
@@ -71,43 +71,42 @@ function toHexBytes(value: bigint, byteLen: number): string {
  * @param vaultId  MasterAccountController に登録された Firelight の ID
  */
 function encodeFirelightInstruction(
-	id: FirelightInstructionId,
-	walletId: number,
-	value: bigint,
-	vaultId: bigint,
+  id: FirelightInstructionId,
+  walletId: number,
+  value: bigint,
+  vaultId: bigint,
 ): `0x${string}` {
-	const hex =
-		toHexBytes(BigInt(id), 1) +
-		toHexBytes(BigInt(walletId), 1) +
-		toHexBytes(value, 10) +
-		"0000" + // Byte 12–13: 未使用
-		toHexBytes(vaultId, 2) +
-		"0".repeat(32); // Byte 16–31: 未使用
-	return `0x${hex}`;
+  const hex =
+    toHexBytes(BigInt(id), 1) +
+    toHexBytes(BigInt(walletId), 1) +
+    toHexBytes(value, 10) +
+    "0000" + // Byte 12–13: 未使用
+    toHexBytes(vaultId, 2) +
+    "0".repeat(32); // Byte 16–31: 未使用
+  return `0x${hex}`;
 }
 
-/** 
+/**
  * 32 バイトのリファレンスを読み戻す（XRPL の memo を確認するときに使う）
  */
 function decodeFirelightInstruction(ref: `0x${string}`) {
-	const hex = ref.slice(2);
-	if (hex.length !== 64) {
-		throw new Error("32 バイト（64 hex 文字）ではありません");
-	}
-	return {
-		id: Number.parseInt(hex.slice(0, 2), 16),
-		walletId: Number.parseInt(hex.slice(2, 4), 16),
-		value: BigInt(`0x${hex.slice(4, 24)}`),
-		vaultId: BigInt(`0x${hex.slice(28, 32)}`),
-	};
+  const hex = ref.slice(2);
+  if (hex.length !== 64) {
+    throw new Error("32 バイト（64 hex 文字）ではありません");
+  }
+  return {
+    id: Number.parseInt(hex.slice(0, 2), 16),
+    walletId: Number.parseInt(hex.slice(2, 4), 16),
+    value: BigInt(`0x${hex.slice(4, 24)}`),
+    vaultId: BigInt(`0x${hex.slice(28, 32)}`),
+  };
 }
 
 const NAMES: Record<number, string> = {
-	[FirelightInstruction.CR_DEPOSIT_LEGACY]:
-		"Firelight: 担保予約 + deposit (legacy)",
-	[FirelightInstruction.DEPOSIT]: "Firelight: deposit",
-	[FirelightInstruction.REDEEM]: "Firelight: redeem（引き出しリクエスト）",
-	[FirelightInstruction.CLAIM_WITHDRAW]: "Firelight: claimWithdraw（受け取り）",
+  [FirelightInstruction.CR_DEPOSIT_LEGACY]: "Firelight: 担保予約 + deposit (legacy)",
+  [FirelightInstruction.DEPOSIT]: "Firelight: deposit",
+  [FirelightInstruction.REDEEM]: "Firelight: redeem（引き出しリクエスト）",
+  [FirelightInstruction.CLAIM_WITHDRAW]: "Firelight: claimWithdraw（受け取り）",
 };
 
 // ─── 実行例 ───────────────────────────────────────────────────────────
@@ -116,57 +115,54 @@ const NAMES: Record<number, string> = {
  * メイン関数
  */
 async function main() {
-	console.log("=== Smart Accounts: Firelight 命令のエンコード ===\n");
+  console.log("=== Smart Accounts: Firelight 命令のエンコード ===\n");
 
-	// vaultId はチェーンから取得（取れなければ 1 を仮置き）
-	let vaultId = 1n;
-	try {
-		const vault = await resolveFirelightVault();
-		if (vault.vaultId !== undefined) {
-			vaultId = vault.vaultId;
-			console.log(`Firelight vaultId = ${vaultId}（${vault.address}）\n`);
-		}
-	} catch {
-		console.log("vaultId を取得できなかったので 1 を仮に使います\n");
-	}
+  // vaultId はチェーンから取得（取れなければ 1 を仮置き）
+  let vaultId = 1n;
+  try {
+    const vault = await resolveFirelightVault();
+    if (vault.vaultId !== undefined) {
+      vaultId = vault.vaultId;
+      console.log(`Firelight vaultId = ${vaultId}（${vault.address}）\n`);
+    }
+  } catch {
+    console.log("vaultId を取得できなかったので 1 を仮に使います\n");
+  }
 
-	const walletId = 0;
-	const examples: {
-		id: FirelightInstructionId;
-		value: bigint;
-		note: string;
-	}[] = [
-		{ id: FirelightInstruction.DEPOSIT, value: 10n, note: "value = 預ける量" },
-		{
-			id: FirelightInstruction.REDEEM,
-			value: 10n,
-			note: "value = 引き出しリクエストの量",
-		},
-		{
-			id: FirelightInstruction.CLAIM_WITHDRAW,
-			value: 0n,
-			note: "value = redeem 時にボールトが出したパラメータ（要確認）",
-		},
-	];
+  const walletId = 0;
+  const examples: {
+    id: FirelightInstructionId;
+    value: bigint;
+    note: string;
+  }[] = [
+    { id: FirelightInstruction.DEPOSIT, value: 10n, note: "value = 預ける量" },
+    {
+      id: FirelightInstruction.REDEEM,
+      value: 10n,
+      note: "value = 引き出しリクエストの量",
+    },
+    {
+      id: FirelightInstruction.CLAIM_WITHDRAW,
+      value: 0n,
+      note: "value = redeem 時にボールトが出したパラメータ（要確認）",
+    },
+  ];
 
-	for (const ex of examples) {
-		const ref = encodeFirelightInstruction(ex.id, walletId, ex.value, vaultId);
-		const decoded = decodeFirelightInstruction(ref);
-		console.log(`${NAMES[ex.id]}`);
-		console.log(`  ${ex.note}`);
-		console.log(`  memo : ${ref}`);
-		console.log(
-			`  読み戻し: id=0x${decoded.id.toString(16)}, walletId=${decoded.walletId}, value=${decoded.value}, vaultId=${decoded.vaultId}\n`,
-		);
-	}
+  for (const ex of examples) {
+    const ref = encodeFirelightInstruction(ex.id, walletId, ex.value, vaultId);
+    const decoded = decodeFirelightInstruction(ref);
+    console.log(`${NAMES[ex.id]}`);
+    console.log(`  ${ex.note}`);
+    console.log(`  memo : ${ref}`);
+    console.log(
+      `  読み戻し: id=0x${decoded.id.toString(16)}, walletId=${decoded.walletId}, value=${decoded.value}, vaultId=${decoded.vaultId}\n`,
+    );
+  }
 
-	console.log(
-		"この 32 バイトを XRPL の Payment の memo に入れて送ると、Flare 側でスマートアカウントが Firelight を操作する。",
-	);
-	console.log("このスクリプトは何も送信しません。");
+  console.log(
+    "この 32 バイトを XRPL の Payment の memo に入れて送ると、Flare 側でスマートアカウントが Firelight を操作する。",
+  );
+  console.log("このスクリプトは何も送信しません。");
 }
 
-main().catch((error) => {
-	console.error(error);
-	process.exit(1);
-});
+runScript(main);
