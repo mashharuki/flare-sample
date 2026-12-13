@@ -1,0 +1,455 @@
+/*!
+ * @theme firelight
+ * @auto-scaling fittingHeader
+ * @size 16:9 1280px 720px
+ *
+ * Flare Japan X Space #4「Firelight 徹底解説」用テーマ（コミュニティ学習資料）
+ * 配色・コントラストは scripts/validate.mjs で検証しています。
+ */
+
+/* @@FONTS@@  ← build.mjs が自前ホストのフォント定義に置き換えます */
+
+:root {
+  --bg: #0b1020;
+  --card: #151d30;
+  --card2: #1c2740;
+  --line: #2f3c5c;
+  --text: #f8fafc;
+  --sub: #aab6ca;
+  --flare: #e83e63;
+  --flare-text: #ff8aa5;
+  --xrp: #94a3b8;
+  --st: #f59e0b;
+  --reward: #22c55e;
+  --loss: #ef4444;
+  --loss-text: #ff8b8b;
+  --sa: #38bdf8;
+  --font-sans: "Noto Sans JP Variable", "Noto Sans JP", "Inter Variable", "Inter",
+    "Hiragino Sans", "Yu Gothic", "IPAPGothic", sans-serif;
+  --font-num: "Inter Variable", "Inter", "Noto Sans JP Variable", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+
+section {
+  width: 1280px;
+  height: 720px;
+  box-sizing: border-box;
+  padding: 58px 60px 46px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 30px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  font-feature-settings: "palt" 1;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+section a { color: var(--sa); text-decoration: underline; text-underline-offset: 4px; }
+section strong { color: var(--text); font-weight: 800; }
+section em { font-style: normal; color: var(--st); font-weight: 700; }
+
+/* 章ラベル（header directive）とフッター */
+header {
+  position: absolute;
+  top: 18px;
+  left: 60px;
+  right: 60px;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--sub);
+  letter-spacing: 0.08em;
+}
+header strong { color: var(--st); font-weight: 700; }
+footer {
+  position: absolute;
+  left: 60px;
+  bottom: 12px;
+  font-size: 18px;
+  color: var(--sub);
+}
+section::after {
+  /* ページ番号 */
+  font-family: var(--font-num);
+  font-size: 18px;
+  color: var(--sub);
+  right: 60px;
+  bottom: 12px;
+  position: absolute;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 800; }
+h1 { font-size: 56px; letter-spacing: 0.02em; }
+h2 { font-size: 42px; margin-bottom: 14px; }
+h3 { font-size: 30px; font-weight: 700; color: var(--sub); }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.2em; }
+li { margin: 0.15em 0; }
+
+/* 図の領域：タイトル以外の残り全部 */
+.stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.stage.col { flex-direction: column; }
+.stage.top { align-items: flex-start; }
+.row { display: flex; align-items: center; gap: 24px; }
+.row.top { align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.grow { flex: 1; }
+.center { text-align: center; }
+.sub { color: var(--sub); }
+.small { font-size: 24px; }
+.label { font-size: 22px; color: var(--sub); line-height: 1.35; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; }
+.big { font-size: 64px; line-height: 1.1; }
+.mid { font-size: 40px; line-height: 1.2; }
+
+/* 出典の脚注 */
+.src {
+  position: absolute;
+  right: 60px;
+  bottom: 40px;
+  font-size: 18px;
+  color: var(--sub);
+}
+
+/* カード */
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 22px;
+}
+.card.hl { border-color: var(--st); }
+.card.ok { border-color: var(--reward); }
+.card.ng { border-color: var(--loss); }
+.card.sa { border-color: var(--sa); }
+.card.fx { border-color: var(--flare); }
+.card h3 { color: var(--text); font-size: 28px; margin-bottom: 6px; }
+.card p, .card li { font-size: 24px; line-height: 1.45; }
+.card p.mid, .card .mid { font-size: 40px; line-height: 1.2; }
+.card p.big, .card .big { font-size: 60px; line-height: 1.1; }
+.card p.label, .card .label { font-size: 22px; }
+.tight .card { padding: 12px 18px; }
+.tight .card h3 { font-size: 25px; margin-bottom: 2px; }
+.tight .card p, .tight .card li { font-size: 22px; line-height: 1.4; }
+
+.grid { display: grid; gap: 16px; width: 100%; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g5 { grid-template-columns: repeat(5, 1fr); }
+
+/* バッジ：色だけに頼らないよう記号と文字を必ず入れる */
+.tag {
+  display: inline-block;
+  font-size: 20px;
+  line-height: 1.2;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--sub);
+  color: var(--text);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.tag.ex { border-color: var(--st); border-style: dashed; }
+.tag.ex::before { content: "例 "; color: var(--st); font-weight: 800; }
+.tag.warn { border-color: var(--loss); }
+.tag.warn::before { content: "⚠ "; color: var(--loss-text); }
+.tag.ok { border-color: var(--reward); }
+.tag.ok::before { content: "✓ "; color: var(--reward); }
+.tag.unk { border-color: var(--sub); border-style: dotted; }
+.tag.unk::before { content: "？ "; color: var(--sub); }
+.corner { position: absolute; top: 0; right: 0; }
+
+/* トークン：形でも区別（XRP＝円、FXRP＝角丸の四角、stXRP＝切り欠きチケット） */
+.tok {
+  width: 168px;
+  height: 168px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.15;
+  background: var(--card);
+  border: 6px solid var(--xrp);
+  color: var(--text);
+  flex: none;
+}
+.tok small { display: block; font-size: 20px; font-weight: 500; color: var(--sub); margin-top: 6px; }
+.tok.xrp { border-radius: 50%; border-color: var(--xrp); }
+.tok.fxrp { border-radius: 26px; border-color: var(--flare); }
+.tok.st {
+  border-radius: 14px;
+  border-color: var(--st);
+  border-style: solid;
+  background:
+    radial-gradient(circle at 0 50%, var(--bg) 18px, transparent 19px),
+    radial-gradient(circle at 100% 50%, var(--bg) 18px, transparent 19px),
+    var(--card);
+}
+.tok.sm { width: 120px; height: 120px; font-size: 24px; border-width: 5px; }
+.tok.ghost { opacity: 0.28; }
+.ico { font-size: 22px; font-weight: 800; letter-spacing: 0.05em; }
+
+/* 矢印 */
+.arr {
+  position: relative;
+  height: 6px;
+  min-width: 90px;
+  background: var(--sub);
+  border-radius: 3px;
+  margin-right: 14px;
+  flex: none;
+}
+.arr::after {
+  content: "";
+  position: absolute;
+  right: -16px;
+  top: -9px;
+  border-left: 18px solid var(--sub);
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+}
+.arr.w { min-width: 150px; }
+.arr.g { background: var(--reward); }
+.arr.g::after { border-left-color: var(--reward); }
+.arr.r { background: var(--loss); }
+.arr.r::after { border-left-color: var(--loss); }
+.arr.b { background: var(--sa); }
+.arr.b::after { border-left-color: var(--sa); }
+.arr.dim { opacity: 0.3; }
+.arrbox { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.arrbox .label { text-align: center; max-width: 220px; }
+
+/* 金庫（vault）：水位で FXRP の量を表す */
+.vault {
+  position: relative;
+  width: 300px;
+  height: 380px;
+  box-sizing: border-box;
+  border: 6px solid var(--sub);
+  border-top-width: 14px;
+  border-radius: 10px 10px 22px 22px;
+  background: var(--card);
+  overflow: hidden;
+  flex: none;
+}
+.vault .fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--lvl, 50%);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 12px, transparent 12px 24px),
+    var(--flare);
+}
+.vault .fill.lossmark {
+  /* 失われた部分：斜線＋破線で表現 */
+  background: repeating-linear-gradient(45deg, rgba(239, 68, 68, 0.55) 0 10px, transparent 10px 20px);
+  border-top: 4px dashed var(--loss);
+}
+.vault .fill.gain {
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.18) 0 10px, transparent 10px 20px),
+    var(--reward);
+}
+.vault .vlabel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  text-align: center;
+  font-size: 22px;
+  color: var(--sub);
+  z-index: 3;
+}
+.vault .amount {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  text-align: center;
+  font-family: var(--font-num);
+  font-weight: 800;
+  font-size: 40px;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  z-index: 3;
+}
+.vault .amount small { display: block; font-size: 22px; font-weight: 600; }
+
+/* 報酬・損失の粒（演出のみ。PDFや動きを減らす設定では非表示） */
+.drops { position: absolute; left: 50%; top: -6px; width: 120px; margin-left: -60px; height: 60px; z-index: 4; }
+.drop { position: absolute; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--reward); opacity: 0; }
+.drop:nth-child(2) { left: 48px; }
+.drop:nth-child(3) { left: 96px; }
+.drops.r .drop { background: var(--loss); border-radius: 4px; }
+
+/* レート表示 */
+.rate {
+  background: var(--card);
+  border: 3px solid var(--st);
+  border-radius: 18px;
+  padding: 16px 24px;
+  text-align: center;
+  min-width: 300px;
+}
+.rate .k { font-size: 22px; color: var(--sub); }
+.rate .v { font-family: var(--font-num); font-size: 56px; font-weight: 800; line-height: 1.15; }
+.rate .v.up { color: var(--reward); }
+.rate .v.down { color: var(--loss-text); }
+.rate .u { font-size: 22px; color: var(--sub); }
+
+/* チケット（stXRP の枚数） */
+.tickets { display: flex; flex-wrap: wrap; gap: 8px; width: 220px; }
+.ticket {
+  width: 44px;
+  height: 30px;
+  border: 3px solid var(--st);
+  border-radius: 6px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 0 50%, var(--bg) 5px, transparent 6px),
+    radial-gradient(circle at 100% 50%, var(--bg) 5px, transparent 6px), var(--card);
+}
+.ticket.new { border-style: dashed; border-color: var(--reward); }
+
+/* 積み上げ棒（First-Loss Buffer の例） */
+.stack { display: flex; flex-direction: column-reverse; width: 220px; border: 3px solid var(--sub); border-radius: 10px; overflow: hidden; flex: none; }
+.stack .seg { display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; font-weight: 700; box-sizing: border-box; }
+.seg.flb { background: repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0 10px, transparent 10px 20px), #334155; border-top: 3px solid var(--sub); }
+.seg.stk { background: var(--flare); }
+.seg.cut { background: repeating-linear-gradient(45deg, rgba(239, 68, 68, 0.6) 0 10px, transparent 10px 20px); border: 3px dashed var(--loss); color: var(--text); }
+.seg.gone { background: transparent; border: 3px dashed var(--line); color: var(--sub); }
+
+/* タイムライン（30日の期間） */
+.tl { width: 100%; position: relative; }
+.tl .bars { display: grid; grid-template-columns: 1fr 1fr 0.5fr; gap: 6px; }
+.tl .bar {
+  height: 74px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  position: relative;
+}
+.tl .bar.risk { background: repeating-linear-gradient(45deg, rgba(239, 68, 68, 0.35) 0 12px, transparent 12px 24px), var(--card); border-color: var(--loss); }
+.tl .bar.recon { background: repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.25) 0 6px, transparent 6px 14px), var(--card); border-color: var(--xrp); }
+.tl .bar.done { border-color: var(--reward); }
+.tl .pin {
+  position: absolute;
+  top: -58px;
+  transform: translateX(-50%);
+  font-size: 22px;
+  text-align: center;
+  white-space: nowrap;
+}
+.tl .pin::after { content: "▼"; display: block; color: var(--st); font-size: 22px; }
+.tl .pin.g::after { color: var(--reward); }
+
+/* シーケンス図（Smart Accounts） */
+.seq { width: 100%; height: 100%; }
+.seq text { font-family: var(--font-sans); fill: var(--text); }
+.seq .ll { stroke: var(--line); stroke-width: 3; stroke-dasharray: 8 8; }
+
+/* 表 */
+table { border-collapse: collapse; font-size: 22px; line-height: 1.4; width: 100%; }
+th, td { border-bottom: 2px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+th { color: var(--sub); font-weight: 700; }
+td code, th code { font-size: 20px; }
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--card2);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+pre {
+  margin: 0;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 20px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+pre code { background: none; padding: 0; font-size: 20px; }
+.hljs-keyword, .hljs-built_in { color: var(--sa); }
+.hljs-string { color: #86efac; }
+.hljs-comment { color: var(--sub); }
+.hljs-number, .hljs-literal { color: var(--st); }
+.hljs-title, .hljs-function { color: var(--flare-text); }
+
+/* 表紙 */
+section.cover { justify-content: center; padding-left: 80px; }
+section.cover h1 { font-size: 64px; margin-top: 14px; }
+section.cover .kicker { font-size: 26px; color: var(--st); font-weight: 700; letter-spacing: 0.12em; }
+section.cover .meta { font-size: 24px; color: var(--sub); margin-top: 18px; line-height: 1.6; }
+
+/* 中央寄せの大きなメッセージ */
+section.statement { justify-content: center; }
+section.statement .say { font-size: 46px; font-weight: 800; line-height: 1.45; }
+
+section.appendix-cover { justify-content: center; }
+
+/* 色の凡例（色＋形＋文字） */
+.legend { display: flex; gap: 18px; font-size: 20px; color: var(--sub); align-items: center; flex-wrap: wrap; }
+.sw { display: inline-block; width: 22px; height: 22px; vertical-align: -4px; margin-right: 6px; border: 3px solid var(--sub); box-sizing: border-box; }
+.sw.xrp { border-color: var(--xrp); border-radius: 50%; }
+.sw.fxrp { border-color: var(--flare); border-radius: 5px; background: var(--flare); }
+.sw.st { border-color: var(--st); border-radius: 3px; }
+.sw.rw { border-color: var(--reward); background: var(--reward); border-radius: 50%; }
+.sw.ls { border-color: var(--loss); border-style: dashed; }
+
+/* PDF やスクリーンショットでは装飾の粒は出さない（runtime.css が画面表示時だけ動かす） */
+@media print {
+  .drops { display: none; }
+}
+
+/* ---- 挿絵（assets/illust/*.svg。いらすとやの画像があれば build.mjs が差し替え） ---- */
+img.illu {
+  display: block;
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  margin: 0 auto;
+  background: transparent;
+}
+img.illu.s { width: 110px; height: 110px; }
+img.illu.l { width: 200px; height: 200px; }
+img.illu.xl { width: 260px; height: 260px; }
+.who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+.who h3 { margin: 4px 0 0; font-size: 28px; }
+.who .label { font-size: 20px; }
+.say {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.4;
+}

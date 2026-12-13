@@ -1,0 +1,71 @@
+/*
+ * 画面表示（HTML版）専用のアニメーション。build.mjs が <head> に差し込みます。
+ * - スライドが表示された時に1回だけ再生（ループなし）。戻って再表示すると最初から再生。
+ * - 「視差効果を減らす」設定（prefers-reduced-motion: reduce）では再生しません。
+ * - 何もしない状態＝最終状態なので、PDF・印刷・JavaScript無効でも内容は欠けません。
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  svg.bespoke-marp-active .a-in {
+    animation: fl-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0.15s);
+  }
+  svg.bespoke-marp-active .a-grow {
+    transform-origin: left center;
+    animation: fl-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0.2s);
+  }
+  svg.bespoke-marp-active .a-rise {
+    transform-origin: center bottom;
+    animation: fl-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0.3s);
+  }
+  svg.bespoke-marp-active .a-pop {
+    animation: fl-pop 0.7s ease-out both;
+    animation-delay: var(--d, 0.4s);
+  }
+  svg.bespoke-marp-active .drop {
+    animation: fl-drop 1.4s ease-in 1 both;
+  }
+  svg.bespoke-marp-active .drop:nth-child(1) { animation-delay: 0.2s; }
+  svg.bespoke-marp-active .drop:nth-child(2) { animation-delay: 0.55s; }
+  svg.bespoke-marp-active .drop:nth-child(3) { animation-delay: 0.9s; }
+  svg.bespoke-marp-active .a-draw {
+    stroke-dasharray: 1;
+    animation: fl-draw 0.9s ease-out both;
+    animation-delay: var(--d, 0.2s);
+  }
+}
+
+@keyframes fl-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fl-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes fl-rise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes fl-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes fl-drop {
+  0% { opacity: 0; transform: translateY(-30px); }
+  15% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(230px); }
+}
+@keyframes fl-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* 発表者ビューのノートを読みやすく（16px以上） */
+.bespoke-marp-note { font-size: 18px; line-height: 1.7; }
+
+/* SVG内の要素は自分の中心から拡大する */
+svg g.a-pop { transform-box: fill-box; transform-origin: center; }

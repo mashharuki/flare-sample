@@ -1,0 +1,23 @@
+{
+  "name": "firelight-ama-slides",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flare Japan X Space #4: Firelight 徹底解説 AMA スライド（コミュニティ学習用資料）",
+  "type": "module",
+  "scripts": {
+    "dev": "bun scripts/build.mjs --watch",
+    "build": "bun scripts/build.mjs --html --pdf --notes",
+    "build:html": "bun scripts/build.mjs --html",
+    "build:pdf": "bun scripts/build.mjs --pdf",
+    "build:notes": "bun scripts/build.mjs --notes",
+    "build:images": "bun scripts/validate.mjs --screenshots-only",
+    "validate": "bun scripts/validate.mjs",
+    "test": "bun scripts/validate.mjs --static-only"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/noto-sans-jp": "5.3.2",
+    "@marp-team/marp-cli": "4.5.1",
+    "puppeteer-core": "26.1.0"
+  }
+}
