@@ -105,3 +105,35 @@ previewRedeem  : 500370 (資産の raw 値)
 redeem 送信: 0x3769483cc46ce2b7d94562b1f8a4ad215a915338f09083e04fc7e4ba170e253a
 完了 (status: success)。ピリオド 848 が終わったら 05:claim-withdraw を実行してください。
 ```
+
+## 終わったピリオドの引き出しを受け取る
+
+```bash
+
+```
+
+## Smart Accounts 用の Firelight 命令（32 バイト）をエンコード・デコードする
+
+```bash
+=== Smart Accounts: Firelight 命令のエンコード ===
+
+Firelight vaultId = 1（0xC90D6847747b85d1fa2E07859869fb9fB72c0361）
+
+Firelight: deposit
+  value = 預ける量
+  memo : 0x11000000000000000000000a0000000100000000000000000000000000000000
+  読み戻し: id=0x11, walletId=0, value=10, vaultId=1
+
+Firelight: redeem（引き出しリクエスト）
+  value = 引き出しリクエストの量
+  memo : 0x12000000000000000000000a0000000100000000000000000000000000000000
+  読み戻し: id=0x12, walletId=0, value=10, vaultId=1
+
+Firelight: claimWithdraw（受け取り）
+  value = redeem 時にボールトが出したパラメータ（要確認）
+  memo : 0x1300000000000000000000000000000100000000000000000000000000000000
+  読み戻し: id=0x13, walletId=0, value=0, vaultId=1
+
+この 32 バイトを XRPL の Payment の memo に入れて送ると、Flare 側でスマートアカウントが Firelight を操作する。
+このスクリプトは何も送信しません。
+```
