@@ -33,7 +33,7 @@ Flare 上の **Firelight**（FXRP を預けて stXRP を受け取るボールト
 
 - Node.js v22 以上
 - [Bun](https://bun.sh) v1.0 以上
-- 書き込みを試す場合: Coston2 の C2FLR（ガス代）と FTestXRP（`../fxrp-sample` 参照）
+- 書き込みを試す場合: Coston2 の C2FLR（ガス代）と FTestXRP（`../fxrp-sample` の `bun run 06:direct-mint` で用意できる）
 
 ## セットアップ
 

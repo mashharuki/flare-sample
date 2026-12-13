@@ -50,6 +50,7 @@ cp .env.example .env
 | `02-get-fassets-settings.ts` | ロットサイズ・XRP/USD 価格 | 不要 |
 | `03-list-agents.ts` | 利用可能エージェント一覧 | 不要 |
 | `04-reserve-collateral.ts` | 担保予約（ミント Step 1）| 必要 |
+| `06-direct-mint.ts` | ダイレクトミント（XRPL → Core Vault の 1 回送金で FXRP を取得）| XRPL seed |
 
 ### 読み取り専用スクリプト（秘密鍵不要）
 
@@ -77,6 +78,28 @@ DRY_RUN=false bun run 04:reserve-collateral
 > **注意**: `04-reserve-collateral.ts` は実行すると CRF（担保予約手数料）が発生します。  
 > ミント失敗時も CRF は返金されません。まず Coston2 テストネットで試してください。
 
+### ダイレクトミント（FXRP を手に入れる）
+
+FAssets v1.3 以降の標準のミント方法です。XRPL から Core Vault に XRP を 1 回送るだけで、Executor が Flare 側で確定し、指定したアドレスに FXRP が届きます。`firelight-sample` の `03:deposit` に必要な FTestXRP は、この方法で用意できます。
+
+1. [XRPL Testnet フォーセット](https://xrpl.org/resources/dev-tools/xrp-faucets) でテスト用ウォレットと XRP を取得する
+2. `.env` に次を設定する（`XRPL_SEED` はテストネット専用の seed）
+
+   ```
+   XRPL_SEED=sXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+   MINT_RECIPIENT=0x...   # FXRP を受け取る Flare アドレス（省略時は PRIVATE_KEY のアドレス）
+   MINT_AMOUNT=2          # 受け取りたい FXRP の量（手数料は別途上乗せ。省略時は 2）
+   ```
+
+3. まず DRY RUN で送金額・手数料・メモを確認し、問題なければ実行する
+
+   ```bash
+   bun run 06:direct-mint                  # 送金なし（内容の確認のみ）
+   DRY_RUN=false bun run 06:direct-mint    # XRPL へ送金し、FXRP の着金を待つ
+   ```
+
+> **注意**: 送金額が最低手数料を下回る、宛先やメモが誤っている場合、XRP は回収できません。Core Vault のアドレスと手数料はオンチェーンから取得して計算します。レート制限や大口ミント（100,000 FXRP 以上）は Executor の実行が遅延することがあります。
+
 実際に発行したトランザクション
 
 [0x1cf02862c84f2653500c3615b663aa5bde3a345337bd48bcdce15a52b189bc5f](https://coston2-explorer.flare.network/tx/0x1cf02862c84f2653500c3615b663aa5bde3a345337bd48bcdce15a52b189bc5f)
@@ -86,13 +109,14 @@ DRY_RUN=false bun run 04:reserve-collateral
 ```
 fxrp-sample/
 ├── src/
-│   ├── client.ts           # viem パブリッククライアント（Coston2 接続）
-│   ├── constants.ts        # レジストリアドレス・フィードID・ABI
+│   ├── constants.ts        # フィードID・ABI
+│   ├── directMinting.ts    # ダイレクトミントのメモ生成・手数料計算
 │   └── scripts/
 │       ├── 01-get-fxrp-address.ts      # Registry → AssetManager → fAsset()
 │       ├── 02-get-fassets-settings.ts  # getSettings() + FTSOv2 価格
 │       ├── 03-list-agents.ts           # getAvailableAgentsDetailedList()
-│       └── 04-reserve-collateral.ts   # reserveCollateral() (DRY RUN)
+│       ├── 04-reserve-collateral.ts   # reserveCollateral() (DRY RUN)
+│       └── 06-direct-mint.ts          # XRPL → Core Vault ダイレクトミント (DRY RUN)
 ├── .env.example
 ├── package.json
 └── tsconfig.json
