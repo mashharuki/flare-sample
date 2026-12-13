@@ -35,7 +35,7 @@ Step 4: executeMinting() → FXRP 受け取り
 ## セットアップ
 
 ```bash
-cd fxrp-sample
+cd packages/fxrp-sample
 bun install
 cp .env.example .env
 ```
