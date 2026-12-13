@@ -1,0 +1,22 @@
+{
+  "name": "@flare-sample/common",
+  "version": "1.0.0",
+  "private": true,
+  "description": "各サンプルで共通利用する Flare (Coston2) 向けユーティリティ",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./deployments": "./src/deployments.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dotenv": "^16.0.0",
+    "viem": "^2.43.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.0.0"
+  }
+}
