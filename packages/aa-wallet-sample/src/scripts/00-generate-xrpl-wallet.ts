@@ -20,17 +20,17 @@ import { Wallet } from "xrpl";
  * メイン関数
  */
 function main() {
-	console.log("=== XRPL ウォレット生成 ===\n");
+  console.log("=== XRPL ウォレット生成 ===\n");
 
-	// ── 新規ウォレットを生成する ──────────────────────────────────────────────
-	const wallet = Wallet.generate();
+  // ── 新規ウォレットを生成する ──────────────────────────────────────────────
+  const wallet = Wallet.generate();
 
-	console.log("新しい XRPL ウォレットを生成しました:\n");
-	console.log(`  シード (XRPL_SEED) : ${wallet.seed}`);
-	console.log(`  アドレス           : ${wallet.address}`);
-	console.log(`  公開鍵             : ${wallet.publicKey}`);
+  console.log("新しい XRPL ウォレットを生成しました:\n");
+  console.log(`  シード (XRPL_SEED) : ${wallet.seed}`);
+  console.log(`  アドレス           : ${wallet.address}`);
+  console.log(`  公開鍵             : ${wallet.publicKey}`);
 
-	console.log(`
+  console.log(`
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 【次のステップ】
 

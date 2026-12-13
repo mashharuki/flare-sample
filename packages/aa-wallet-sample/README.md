@@ -46,7 +46,7 @@ XRPL ネットワーク ──────────────────�
 ## セットアップ
 
 ```bash
-cd aa-wallet-sample
+cd packages/aa-wallet-sample
 bun install
 cp .env.example .env
 ```
@@ -308,10 +308,10 @@ bun run 05:custom-instruction
 ```
 aa-wallet-sample/
 ├── src/
-│   ├── client.ts               # Viem パブリック/ウォレットクライアント (Coston2 接続)
-│   ├── constants.ts            # ABI・定数・getMasterAccountControllerAddress()
-│   ├── helpers/
-│   │   └── paymentRef.ts       # 32 バイト命令エンコード/デコードヘルパー
+│   ├── utils/
+│   │   ├── constants.ts        # ABI・定数・getMasterAccountControllerAddress()
+│   │   └── helpers/
+│   │       └── paymentRef.ts   # 32 バイト命令エンコード/デコードヘルパー
 │   └── scripts/
 │       ├── 00-generate-xrpl-wallet.ts # XRPL ウォレット新規生成
 │       ├── 01-get-smart-account.ts    # XRPL → Flare アドレス取得
@@ -320,7 +320,6 @@ aa-wallet-sample/
 │       ├── 04-send-fxrp-transfer.ts   # XRPL Payment 送信
 │       └── 05-custom-instruction.ts  # カスタム命令登録・エンコード
 ├── .env.example
-├── biome.json
 ├── package.json
 └── tsconfig.json
 ```
