@@ -1,0 +1,18 @@
+node_modules/
+dist/
+
+# 環境変数（秘密鍵を含む可能性あり）
+.env
+.env.*
+!.env.example
+
+# ツールの出力
+report/
+.jscpd/
+
+# OS / エディタ
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

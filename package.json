@@ -1,0 +1,28 @@
+{
+  "name": "flare-sample",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flare Network の検証・学習用モノレポ",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "format": "biome format --write . && prettier --write \"**/*.sol\"",
+    "format:check": "biome format . && prettier --check \"**/*.sol\"",
+    "lint": "biome lint .",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "typecheck": "bun run --filter '*' typecheck",
+    "knip": "knip",
+    "jscpd": "jscpd",
+    "verify": "bun run check && bun run typecheck && bun run knip && bun run jscpd"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.10",
+    "jscpd": "^5.4.3",
+    "knip": "^6.55.0",
+    "prettier": "^3.0.0",
+    "prettier-plugin-solidity": "^1.4.0"
+  }
+}

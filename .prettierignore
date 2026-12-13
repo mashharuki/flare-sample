@@ -1,0 +1,8 @@
+node_modules/
+artifacts/
+cache/
+ignition/deployments/
+dist/
+fullstack-sample-dapp/
+.claude/
+.serena/

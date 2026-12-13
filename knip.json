@@ -1,0 +1,41 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "workspaces": {
+    ".": {
+      "ignore": [".claude/**", "fullstack-sample-dapp/**"]
+    },
+    "packages/flare-common": {
+      "project": ["src/**/*.ts"]
+    },
+    "packages/fxrp-sample": {
+      "entry": ["src/scripts/*.ts"],
+      "project": ["src/**/*.ts"]
+    },
+    "packages/aa-wallet-sample": {
+      "entry": ["src/scripts/*.ts"],
+      "project": ["src/**/*.ts"]
+    },
+    "packages/firelight-sample": {
+      "entry": ["src/scripts/*.ts"],
+      "project": ["src/**/*.ts"]
+    },
+    "packages/fdc-hello-world": {
+      "entry": ["src/scripts/*.ts", "ignition/modules/*.ts"],
+      "project": ["**/*.ts"],
+      "ignoreDependencies": ["@flarenetwork/flare-periphery-contracts"],
+      "ignoreIssues": {
+        "helpers/getDeployedAddress.ts": ["exports"],
+        "src/state.ts": ["exports"]
+      }
+    },
+    "packages/hardhat-sample": {
+      "entry": ["ignition/modules/*.ts", "tasks/*.ts", "test/*.ts"],
+      "project": ["**/*.ts"],
+      "ignoreDependencies": ["forge-std"],
+      "ignoreIssues": {
+        "helpers/getDeployedAddress.ts": ["exports"]
+      }
+    }
+  }
+}
