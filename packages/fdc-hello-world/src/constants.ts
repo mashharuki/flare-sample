@@ -8,14 +8,7 @@
  * 参照: flare-general スキルの flare-contracts-registry-guide.md
  */
 
-import type { Address } from "viem";
-import { publicClient } from "./viem/client.js";
-
 // ─── 定数 ────────────────────────────────────────────────────────────────────
-
-/** FlareContractsRegistry — 全 Flare ネットワークで共通のアドレス */
-export const FLARE_CONTRACTS_REGISTRY_ADDRESS =
-  "0xaD67FE66660Fb8dFE9d6b1b4240d8650e30F6019" as const;
 
 /** FDC Payment attestation type（generic Payment, 非UTXOチェーンはinUtxo/utxoともに0） */
 export const ATTESTATION_TYPE_PAYMENT = "Payment" as const;
@@ -27,17 +20,6 @@ export const SOURCE_ID_TEST_XRP = "testXRP" as const;
 export const VERIFIER_URL_TYPE_BASE_XRP = "xrp" as const;
 
 // ─── ABIs ────────────────────────────────────────────────────────────────────
-
-/** FlareContractsRegistry ABI (最小限) */
-export const REGISTRY_ABI = [
-  {
-    name: "getContractAddressByName",
-    type: "function",
-    stateMutability: "view",
-    inputs: [{ name: "_name", type: "string" }],
-    outputs: [{ name: "", type: "address" }],
-  },
-] as const;
 
 /** IFdcHub ABI (最小限) */
 export const FDC_HUB_ABI = [
@@ -92,22 +74,3 @@ export const RELAY_ABI = [
     outputs: [{ name: "_votingRoundId", type: "uint256" }],
   },
 ] as const;
-
-// ─── ヘルパー関数 ─────────────────────────────────────────────────────────────
-
-/**
- * レジストリからコントラクトアドレスを名前解決する共通ヘルパー。
- * ハードコードより動的取得が推奨されている（Flare公式ガイドライン）。
- */
-export async function getContractAddress(name: string): Promise<Address> {
-  const address = await publicClient.readContract({
-    address: FLARE_CONTRACTS_REGISTRY_ADDRESS,
-    abi: REGISTRY_ABI,
-    functionName: "getContractAddressByName",
-    args: [name],
-  });
-  if (address === "0x0000000000000000000000000000000000000000") {
-    throw new Error(`レジストリに "${name}" が登録されていません。`);
-  }
-  return address;
-}

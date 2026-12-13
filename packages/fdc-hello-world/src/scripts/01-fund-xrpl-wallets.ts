@@ -8,6 +8,7 @@
  *   bun run fdc:01-fund-xrpl-wallets
  */
 
+import { runScript } from "@flare-sample/common";
 import "dotenv/config";
 import { Client } from "xrpl";
 import { writeState } from "../state.js";
@@ -46,9 +47,4 @@ async function main() {
   }
 }
 
-void main()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error("エラー:", error);
-    process.exit(1);
-  });
+runScript(main);

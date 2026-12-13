@@ -8,13 +8,12 @@
  *   bun run fdc:05-submit-proof
  */
 
-import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createFlareWalletClient, publicClient, runScript } from "@flare-sample/common";
+import { getDeployedAddress } from "@flare-sample/common/deployments";
 import { type Abi, decodeAbiParameters, getContract, keccak256, toBytes } from "viem";
-import { getDeployedAddress } from "../../helpers/getDeployedAddress.js";
 import { requireState, writeState } from "../state.js";
-import { createFlareWalletClient, publicClient } from "../viem/client.js";
 
 const COSTON2_CHAIN_ID = 114;
 
@@ -186,9 +185,4 @@ async function main() {
   }
 }
 
-void main()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error("エラー:", error);
-    process.exit(1);
-  });
+runScript(main);

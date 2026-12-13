@@ -9,6 +9,7 @@
  *   bun run fdc:02-send-xrpl-payment
  */
 
+import { runScript } from "@flare-sample/common";
 import "dotenv/config";
 import { Client, Wallet } from "xrpl";
 import { toMemoData } from "../paymentReference.js";
@@ -79,9 +80,4 @@ async function main() {
   }
 }
 
-void main()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error("エラー:", error);
-    process.exit(1);
-  });
+runScript(main);

@@ -10,7 +10,12 @@
  *   bun run fdc:03-request-attestation
  */
 
-import "dotenv/config";
+import {
+  createFlareWalletClient,
+  getContractAddress,
+  publicClient,
+  runScript,
+} from "@flare-sample/common";
 import {
   ATTESTATION_TYPE_PAYMENT,
   FDC_HUB_ABI,
@@ -18,11 +23,9 @@ import {
   RELAY_ABI,
   SOURCE_ID_TEST_XRP,
   VERIFIER_URL_TYPE_BASE_XRP,
-  getContractAddress,
 } from "../constants.js";
 import { toUtf8HexString } from "../fdcEncoding.js";
 import { requireState, writeState } from "../state.js";
-import { createFlareWalletClient, publicClient } from "../viem/client.js";
 
 interface PrepareRequestResponse {
   status: string;
@@ -131,9 +134,4 @@ async function main() {
   console.log("（ラウンドのfinalizeには90〜180秒程度かかります）");
 }
 
-void main()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error("エラー:", error);
-    process.exit(1);
-  });
+runScript(main);

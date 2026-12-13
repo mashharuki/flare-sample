@@ -8,8 +8,8 @@
  * expectedPaymentReference にコピーしてからデプロイすること。
  */
 
-import { writeState } from "../state.js";
 import { buildPaymentReference, toMemoData } from "../paymentReference.js";
+import { writeState } from "../state.js";
 
 function main() {
   const reference = buildPaymentReference();

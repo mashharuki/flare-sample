@@ -8,10 +8,9 @@
  *   bun run fdc:04-await-and-fetch-proof
  */
 
-import "dotenv/config";
-import { FDC_VERIFICATION_ABI, RELAY_ABI, getContractAddress } from "../constants.js";
+import { getContractAddress, publicClient, runScript } from "@flare-sample/common";
+import { FDC_VERIFICATION_ABI, RELAY_ABI } from "../constants.js";
 import { requireState, writeState } from "../state.js";
-import { publicClient } from "../viem/client.js";
 
 const POLL_INTERVAL_MS = 15_000;
 const MAX_WAIT_MS = 10 * 60 * 1000; // 10分
@@ -119,9 +118,4 @@ async function main() {
   console.log("\n次のステップ: bun run fdc:05-submit-proof");
 }
 
-void main()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error("エラー:", error);
-    process.exit(1);
-  });
+runScript(main);
