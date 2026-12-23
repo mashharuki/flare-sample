@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -122,6 +123,20 @@ func TestCheckMachine(t *testing.T) {
 	require.ErrorContains(t, check(func(m *types.MachineData) { m.CodeHash = common.Hash{9} }), "許可されていません")
 	require.ErrorContains(t, check(func(m *types.MachineData) { m.ExtensionID = common.Hash{} }), "拡張")
 	require.ErrorContains(t, check(func(m *types.MachineData) { m.InitialOwner = common.Address{} }), "所有者")
+}
+
+type revert string
+
+func (revert) Error() string    { return "execution reverted" }
+func (r revert) ErrorData() any { return string(r) }
+
+// 未登録の TEE は「未登録」と扱い、ほかの revert は失敗のままにする。
+func TestIsTeeNotFound(t *testing.T) {
+	t.Parallel()
+	assert.True(t, isTeeNotFound(revert("0xceb05b68"))) // Coston2 が返した値
+	assert.False(t, isTeeNotFound(revert("0x12345678")))
+	assert.False(t, isTeeNotFound(errors.New("接続できません")))
+	assert.False(t, isTeeNotFound(nil))
 }
 
 // 手の送信: API キーを付けて送り、TEE の署名がない結果は受け取らない。

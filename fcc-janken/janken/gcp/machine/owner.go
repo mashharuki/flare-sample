@@ -15,9 +15,11 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/ethereum/go-ethereum/rpc"
 	teetypes "github.com/flare-foundation/fcc-node/pkg/types"
 	"github.com/flare-foundation/go-flare-common/pkg/contracts/contractregistry"
 	"github.com/flare-foundation/go-flare-common/pkg/contracts/fdc2/fdc2requestfeeconfigurations"
@@ -120,6 +122,25 @@ func (r *record) checkMachine(info *teetypes.SignedTeeInfoResponse, sender commo
 
 func (o *owner) call(ctx context.Context) *bind.CallOpts {
 	return &bind.CallOpts{Context: ctx, From: o.addr}
+}
+
+// status はマシンの状態。未登録なら statusNone を返す。
+func (o *owner) status(ctx context.Context, tee common.Address) (uint8, error) {
+	s, err := o.mm.GetTeeMachineStatus(o.call(ctx), tee)
+	if isTeeNotFound(err) {
+		return statusNone, nil
+	}
+	return s, err
+}
+
+// isTeeNotFound は、未登録の TEE について聞いたときの revert（TeeNotFound()）かどうか。
+func isTeeNotFound(err error) bool {
+	var de rpc.DataError
+	if !errors.As(err, &de) {
+		return false
+	}
+	data, ok := de.ErrorData().(string)
+	return ok && data == hexutil.Encode(crypto.Keccak256([]byte("TeeNotFound()"))[:4])
 }
 
 // send はトランザクションを1つ送り、成功するまで待つ。
@@ -229,7 +250,7 @@ func (o *owner) register(ctx context.Context, p proxy) error {
 	if err != nil {
 		return err
 	}
-	status, err := o.mm.GetTeeMachineStatus(o.call(ctx), tee)
+	status, err := o.status(ctx, tee)
 	if err != nil {
 		return err
 	}
@@ -382,7 +403,7 @@ func (o *owner) pause(ctx context.Context, p proxy) error {
 	if err != nil {
 		return err
 	}
-	status, err := o.mm.GetTeeMachineStatus(o.call(ctx), tee)
+	status, err := o.status(ctx, tee)
 	if err != nil {
 		return err
 	}
