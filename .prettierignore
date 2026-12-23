@@ -4,5 +4,6 @@ cache/
 ignition/deployments/
 dist/
 fullstack-sample-dapp/
+fcc-janken/
 .claude/
 .serena/

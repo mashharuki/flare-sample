@@ -20,6 +20,7 @@
       "!.codegraph",
       "!docs",
       "!fullstack-sample-dapp",
+      "!fcc-janken",
       "!**/*.sol",
       "!**/*.md",
       "!**/*.pdf",

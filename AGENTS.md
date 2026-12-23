@@ -15,6 +15,8 @@ This repository (`flare-sample`) is a Flare Network verification/tutorial worksp
 
 `fullstack-sample-dapp/` is a separate pnpm workspace and is **not** part of the Bun workspaces.
 
+`fcc-janken/` is a Go + Foundry project (a fork of Flare's `fce-go-scaffold`) and is **not** part of the Bun workspaces. Edit only `fcc-janken/janken/` and its README; leave the shared parts copied from upstream untouched. See `fcc-janken/README.md` for commands.
+
 ## Monorepo Tooling (run from the repository root)
 
 ```bash
