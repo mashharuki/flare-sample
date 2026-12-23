@@ -69,14 +69,14 @@ sequenceDiagram
 - [Docker](https://docs.docker.com/get-docker/)（buildx と Compose）、`jq`
 - [Coston2 の faucet](https://faucet.flare.network/coston2) で入金した、**テスト専用**のアカウント
 
-`.env` は使いません。秘密鍵は Foundry のキーストアに暗号化して保存するので、ファイルにもコマンドの引数にも書きません。以下は `fcc-janken/` で実行します。
+秘密鍵は `fcc-janken/.env` から読みます。`.env` は暗号化されず、git には入りません。**本物の資産がある鍵は書かないでください。** `fce` はキーストアでしか署名できないため、[`key.sh`](janken/scripts/key.sh) が一時的なキーストアを作り、終わったら消します。その作成時に、鍵が一瞬だけ `cast` の引数に渡ります。以下は `fcc-janken/` で実行します。
 
 ### 1. 準備（最初の1回）
 
 ```bash
 git clone --branch v0.0.3 https://github.com/flare-foundation/fce-tooling.git /tmp/fce-tooling
 (cd /tmp/fce-tooling && go install ./cmd/fce)
-cast wallet import coston2-deployer --interactive
+cp .env.example .env   # PRIVATE_KEY を書き換える
 ```
 
 `fce` が見つからないときは、`$(go env GOPATH)/bin` を `PATH` に足してください。
@@ -92,18 +92,17 @@ fce conformance ./janken
 ### 3. デプロイと登録（最初の1回）
 
 ```bash
-fce deploy -chain coston2 -account coston2-deployer ./janken
-fce add-version -chain coston2 -account coston2-deployer -test ./janken
-fce governance -chain coston2 -account coston2-deployer \
-  -signers "$(cast wallet address --account coston2-deployer)" -threshold 1 ./janken
+./janken/scripts/fce.sh deploy
+./janken/scripts/fce.sh add-version -test
+./janken/scripts/fce.sh governance
 ```
 
-アドレスは `janken/deployments/coston2.json` に記録されます。
+[`fce.sh`](janken/scripts/fce.sh) は、公式の `fce` に Coston2 と鍵の指定を足すだけのものです。アドレスは `janken/deployments/coston2.json` に記録されます。
 
 ### 4. TEE を動かす
 
 ```bash
-fce run -chain coston2 -account coston2-deployer ./janken
+./janken/scripts/fce.sh run
 ```
 
 `machine 0x… is in production` と出たら準備完了です。`fce run` は Cloudflare の一時トンネルで受付を公開します。

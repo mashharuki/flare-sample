@@ -3,14 +3,13 @@
 #
 #   ./janken/scripts/play.sh グー チョキ
 #
-# ACCOUNT は Foundry のキーストア名（既定: coston2-deployer）。パスワードは cast がその場で聞く。
+# トランザクションは .env の PRIVATE_KEY で署名する。
 # プレイヤー2人の鍵は毎回作って捨てる。手を出すのにガスは要らないので、残高も要らない。
 set -euo pipefail
 cd "$(dirname "$0")/../.." # fcc-janken/
 
 RPC=https://coston2-api.flare.network/ext/C/rpc
 EXPLORER=https://coston2-explorer.flare.network/tx
-ACCOUNT=${ACCOUNT:-coston2-deployer}
 RECORD=janken/deployments/coston2.json
 
 usage() {
@@ -31,9 +30,11 @@ hand() {
 hand_a=$(hand "$1")
 hand_b=$(hand "$2")
 [ -f "$RECORD" ] || {
-  echo "$RECORD がありません。先に fce deploy を実行してください" >&2
+  echo "$RECORD がありません。先に ./janken/scripts/fce.sh deploy を実行してください" >&2
   exit 1
 }
+
+source janken/scripts/key.sh
 
 contract=$(jq -r .instructionSender "$RECORD")
 manager=$(jq -r .flareTeeManager "$RECORD")
@@ -51,7 +52,7 @@ direct() {
 # send <署名> <引数...>: トランザクションを送り、レシートを JSON で返す
 send() {
   local receipt
-  receipt=$(cast send --json --rpc-url "$RPC" --account "$ACCOUNT" "$contract" "$@")
+  receipt=$(cast send --json --rpc-url "$RPC" --keystore "$KEYSTORE" --password-file "$PASSWORD_FILE" "$contract" "$@")
   [ "$(jq -r .status <<<"$receipt")" = 0x1 ] || {
     echo "トランザクションが失敗しました: $EXPLORER/$(jq -r .transactionHash <<<"$receipt")" >&2
     return 1
