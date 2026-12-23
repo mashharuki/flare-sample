@@ -2,8 +2,10 @@
 
 秘密のじゃんけんを、Google Cloud の Confidential Space（AMD SEV の本物の TEE）で動かします。手元の `fce run` と違い、マシンを動かしている人にも手が見えません。[公式ガイド](https://dev.flare.network/fcc/guides/deploy-on-gcp)のうち、インデクサを使わない構成です。
 
+2026-12-24 に、実際の Google Cloud と Coston2 で一通り動かしました。証跡は「[実際に動かした記録](#実際に動かした記録2026-12-24)」にあります。
+
 > [!WARNING]
-> **実際の Google Cloud では、まだ一度も動かしていません。** 確かめた範囲は「[確認したこと](#確認したこと)」を見てください。`terraform apply` をすると課金が始まります。
+> `terraform apply` をすると課金が始まります。使い終わったら、必ず「[5. 片づける](#5-片づける課金を止める)」まで実行してください。
 
 ## 作られるもの
 
@@ -102,6 +104,7 @@ curl -s "$(terraform -chdir=janken/gcp output -raw proxy_url)/info" | jq .machin
 ./janken/gcp/gcp.sh pause
 gcloud storage rm --recursive "gs://$(terraform -chdir=janken/gcp output -raw bucket)/**"
 terraform -chdir=janken/gcp destroy
+gcloud artifacts repositories delete janken --location=europe-west1 --project "$PROJECT"   # イメージも消す
 ```
 
 `pause` を先に実行してください。停止せずに VM を消すと、応答しないマシンに新しい試合が割り当てられます。バケットは、中身が残っていると `destroy` で消せません。
@@ -128,15 +131,122 @@ debug 版は登録できません。直ったら `debug` の行を消し、同�
 - 受付は暗号化なしの HTTP です（公式ガイドどおり）。手は TEE の公開鍵で暗号化してあるので読まれませんが、API キーは通信経路から見えます。学習用と割り切ってください。
 - テスト用のハッシュを許可したままだと、コントラクトは手元のテスト用マシンの署名も受け付けます。本物の TEE だけにするには `./janken/scripts/fce.sh disable-version -test` を実行します。**元に戻せず、この拡張では `fce run` が使えなくなります。**
 
-## 確認したこと
+## 実際に動かした記録（2026-12-24）
 
-- 構文と、公式モジュールとの整合（`terraform validate`）。
-- Google Cloud につながない模擬環境での `apply`（`terraform test`）。VM に渡る拡張の ID、所有者、ガバナンス、イメージを確認しました。
-- 登録と稼働確認のデータが、Coston2 で実際に使われたトランザクションと1バイトも違わないこと（`go test ./janken/gcp/...`）。
-- 手数料と設定の読み取り、稼働中の公式マシンの `/info` の解析（Coston2、読み取りのみ）。
+2026-12-24 の 0:06〜0:20 ごろ（日本時間）に、`terraform apply` から登録、対戦、稼働確認の更新までを動かしました。判定したのは**本物の TEE** です。Google Cloud のプロジェクト ID と番号は `<PROJECT>` に置き換えています。リソースは記録を取った後に削除したので、下の URL の受付にはもうつながりません。
+
+### 同じハッシュが、4か所でそろう
+
+「チェーンで許可したコードが、本物の TEE の中で動いている」ことは、次の値がすべて `be75d0f1a59f4c2a667d8f1832b72e5acabbdede8eede7fd9060584e620f4f47` であることで確かめられます。
+
+| どこ | 項目 |
+|---|---|
+| 手元のビルド | `fce/janken` のイメージ ID |
+| Google の証明 | attestation token の `image_id` |
+| TEE の応答 | `/info` の `codeHash` |
+| Coston2 | `getSupportedCodeHashes(67495)` の2つ目 |
+
+### Google Cloud 側の証跡
+
+VM の一覧（`gcloud compute instances list`）。TEE の VM に公開 IP はありません。
+
+```text
+NAME                MACHINE_TYPE    STATUS   EXTERNAL_IP
+tee-machine-janken  c3d-standard-4  RUNNING
+tee-proxy-janken    e2-medium       RUNNING  34.140.199.94
+```
+
+TEE の VM の設定（`gcloud compute instances describe tee-machine-janken`、抜粋）。OS は `confidential-space-261200` で、debug 版ではありません。
+
+```json
+{
+  "machineType": "c3d-standard-4",
+  "cpuPlatform": "AMD Genoa",
+  "creationTimestamp": "2026-12-23T07:14:25.894-08:00",
+  "confidentialInstanceConfig": { "enableConfidentialCompute": true },
+  "shieldedInstanceConfig": {
+    "enableIntegrityMonitoring": true,
+    "enableSecureBoot": true,
+    "enableVtpm": true
+  }
+}
+```
+
+Google の証明サービスが発行した attestation token（起動ログの `successfully refreshed attestation token` から、主な項目を整形）。
+
+```text
+iss:       https://confidentialcomputing.googleapis.com   … 発行者は Google
+hwmodel:   GCP_AMD_SEV                                    … AMD SEV の本物の TEE
+swname:    CONFIDENTIAL_SPACE
+secboot:   true
+dbgstat:   disabled-since-boot                            … デバッグは無効。運営者も中を見られない
+sub:       https://www.googleapis.com/compute/v1/projects/<PROJECT>/zones/europe-west1-b/instances/tee-machine-janken
+container:
+  image_reference: europe-west1-docker.pkg.dev/<PROJECT>/janken/fcc-janken@sha256:666831c8ca6548a00a6fd6701181ae4455897412a71a9899c70beb1d1b784af1
+  image_id:        sha256:be75d0f1a59f4c2a667d8f1832b72e5acabbdede8eede7fd9060584e620f4f47
+  env: MODE:0, CHAIN_ID:114, EXTENSION_ID:0x…0107a7       … MODE:0 は本番モード
+```
+
+受付の `/info`（`machineData` の抜粋）。`platform` は `GCP_AMD_SEV` の16進数です。
+
+```json
+{
+  "extensionId": "0x00000000000000000000000000000000000000000000000000000000000107a7",
+  "initialOwner": "0xca341ce4902756bf9e96e145014dd0ab36a0fe8e",
+  "codeHash": "0xbe75d0f1a59f4c2a667d8f1832b72e5acabbdede8eede7fd9060584e620f4f47",
+  "platform": "0x4743505f414d445f534556000000000000000000000000000000000000000000"
+}
+```
+
+### チェーン側の証跡（Coston2）
+
+TEE のアドレスは `0xd0C878715F28c691FC5B23254888dfF225Cc179A`、登録した URL は `http://34.140.199.94` です。
+
+| 何をしたか | トランザクション |
+|---|---|
+| マシンを登録 | [`0x7eedc202…`](https://coston2-explorer.flare.network/tx/0x7eedc20204590863296edef8fa1cf43188c74fdca8c306653cc07b4f5f07786d) |
+| 稼働確認を要求 | [`0x4e775282…`](https://coston2-explorer.flare.network/tx/0x4e775282fcb548eddf3d7a624115a69470f65e407e77284a41c36febb2cf2b1b) |
+| 本番に切り替え | [`0x4a60a250…`](https://coston2-explorer.flare.network/tx/0x4a60a250ca4915c7d9ae0c05d866124c8f4ed1d9364c87b0209cea5d7c4de6e4) |
+| 試合 2 を作る | [`0x82a97f9e…`](https://coston2-explorer.flare.network/tx/0x82a97f9e225bd00a71c74e7af6a0c7ada6e52c0984b5f22b7354c17adaf898c6) |
+| 試合 2 の結果を記録（Aの勝ち） | [`0xf233304a…`](https://coston2-explorer.flare.network/tx/0xf233304a031a31e2b9623a6fbe6ae720718718df6d00d6a2b020e01c2085985f) |
+| 試合 3 を作る | [`0x368a27ea…`](https://coston2-explorer.flare.network/tx/0x368a27ea2245aaa6b0d9c5aa844729be6df2f718abfb2f692725cca7404b37d7) |
+| 試合 3 の結果を記録（あいこ） | [`0xcf8b0612…`](https://coston2-explorer.flare.network/tx/0xcf8b0612ffcb75b3ee84803219d794ca60d6244357f20b4f404efef17f71c545) |
+| 稼働確認を更新 | [`0xf2ba0174…`](https://coston2-explorer.flare.network/tx/0xf2ba0174954f9ae326061ffb82f5ec53a41ecfd6ba2b88dfd47402ebd60084ee) |
+| マシンを停止 | [`0x07b95195…`](https://coston2-explorer.flare.network/tx/0x07b95195778ecf21639ad84af26320bf2b7c9cfbf2bbfa1062e534ed827e2c7d) |
+
+試合 2 の `recordResult` に渡したデータは、試合の番号 `2`、結果 `1`、TEE の署名だけです。手は入っていません。
+
+### 実行時の出力
+
+登録（`gcp.sh register`、URL は省略）:
+
+```text
+TEE 0xd0C878715F28c691FC5B23254888dfF225Cc179A（GCP_AMD_SEV）
+ok  マシンを登録
+ok  マシンが認証に応じました
+ok  稼働確認を要求
+ok  本番に切り替え
+```
+
+対戦（`gcp.sh play パー グー`）:
+
+```text
+1. 試合を作る（チェーン）
+   試合 2 / 判定する TEE 0xd0C878715F28c691FC5B23254888dfF225Cc179A
+2. 2人の手を暗号化して TEE に送る（チェーンは通らない）
+3. TEE が判定し、結果だけに署名する
+4. 署名を確かめて記録する（チェーン）
+
+結果: Aの勝ち
+```
+
+### つまずいた点
+
+- `terraform apply` は、手元のネットワークの瞬断で TEE の VM を作る直前に失敗しました。もう一度 `plan` と `apply` を実行すると、残りだけが作られました。
+- 最初の `register` は `execution reverted` で止まりました。未登録の TEE の状態を聞くと、コントラクトが `TeeNotFound()` で revert するためです。送金前に止まり、プログラムを直して解決しました。
 
 ## 未確認のこと
 
-- `terraform apply`、本物の TEE での起動、チェーンへの登録、対戦。
-- push したイメージのハッシュが、`add-version` で登録したハッシュと一致するか。公式のドキュメントでも未検証とされています。違う場合は、`register` が送金の前に止まります。
-- 稼働確認の更新（`confirmAvailability`）。公式の手順も確定していません。更新できないときは、`pause` してから `register` してください。
+- 6時間を超える連続運用。稼働確認の更新は1回成功しましたが、期限をまたいで動かし続けてはいません。
+- 停止したマシンを、VM を残したまま `register` で本番に戻すこと。
+- `debug = true` での起動と、`-replace` による作り直し。

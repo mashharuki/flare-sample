@@ -7,7 +7,7 @@
 使うのはテストネットの Coston2 だけです。
 
 > [!WARNING]
-> **この手順で動くのはテスト用のマシンで、本物の TEE ではありません。** `fce run` は手元の Docker でテストモードの `fcc-node` を動かします。流れは本番と同じですが、マシンを動かしている人は鍵もメモリも読めるので、手を見ようと思えば見られます。本当に秘密にするには、Google Cloud の Confidential Space で動かす必要があります。そのための Terraform は [`janken/gcp/`](janken/gcp/) にあります（実際の Google Cloud では未確認）。
+> **この手順で動くのはテスト用のマシンで、本物の TEE ではありません。** `fce run` は手元の Docker でテストモードの `fcc-node` を動かします。流れは本番と同じですが、マシンを動かしている人は鍵もメモリも読めるので、手を見ようと思えば見られます。本当に秘密にするには、Google Cloud の Confidential Space で動かす必要があります。そのための Terraform と、実際に動かした記録は [`janken/gcp/`](janken/gcp/) にあります。
 
 ## 流れ
 
@@ -190,9 +190,12 @@ ok    stop: stack removed
 
 最初の2回の `fce run` は、トンネルの名前が DNS に載る前に時間切れになりました。3回目に、上の「4. TEE を動かす」の回避手順で起動できました。デプロイから対戦までに使ったのは、失敗した分も含めて約3 C2FLR です（停止の手数料は含みません）。
 
+### 本物の TEE での記録
+
+2026-12-24 に、Google Cloud の Confidential Space でも2試合を動かしました（パー vs グーで「Aの勝ち」、チョキ vs チョキで「あいこ」）。Google の証明とトランザクションは [`janken/gcp/README.md`](janken/gcp/README.md#実際に動かした記録2026-12-24) にあります。
+
 ## 未確認のこと
 
-- **本物の TEE（Confidential Space）での動作**: Terraform と登録の手順は [`janken/gcp/`](janken/gcp/) に用意しましたが、`terraform apply` も登録も実行していません。
 - **受付（`fcc-proxy`）の保存期間**: 結果は既定で30分残ると公式ドキュメントにあります。暗号化された手そのものがいつまで残るかは、確認できていません。
 
 ## 制限

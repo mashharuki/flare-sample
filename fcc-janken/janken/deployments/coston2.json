@@ -12,6 +12,14 @@
       "platforms": [
         "TEST_PLATFORM"
       ]
+    },
+    {
+      "version": "0.1.0",
+      "codeHash": "0xbe75d0f1a59f4c2a667d8f1832b72e5acabbdede8eede7fd9060584e620f4f47",
+      "platforms": [
+        "GCP_AMD_SEV"
+      ],
+      "commit": "5f083bcc8d27c5ce8c787497cb3839222e242bbe"
     }
   ],
   "governance": {
