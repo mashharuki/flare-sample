@@ -29,6 +29,7 @@ locals {
     "roles/confidentialcomputing.workloadUser",
     "roles/logging.logWriter",
     "roles/monitoring.metricWriter",
+    "roles/artifactregistry.reader", # 非公開の Artifact Registry からイメージを取得する
   ]
 }
 

@@ -9,7 +9,7 @@ variable "image" {
 
   validation {
     condition     = can(regex("^[^@]+@sha256:[0-9a-f]{64}$", var.image))
-    error_message = "image は ghcr.io/<アカウント>/fcc-janken@sha256:<64桁> の形で指定してください。"
+    error_message = "image は <レジストリ>/fcc-janken@sha256:<64桁> の形で指定してください。"
   }
 }
 

@@ -56,17 +56,23 @@ VM、Redis、バケット、ファイアウォールは、Flare 公式の [`fcc-
 
 イメージ `fce/janken` が作られ、そのハッシュがチェーンに登録されます。
 
-### 2. イメージを公開する
+### 2. イメージを置く（ここから課金）
+
+同じプロジェクトの、非公開の Artifact Registry に置きます。
 
 ```bash
-IMAGE=ghcr.io/<自分のアカウント>/fcc-janken
+PROJECT=<プロジェクト ID>
+gcloud services enable artifactregistry.googleapis.com --project "$PROJECT"
+gcloud artifacts repositories create janken --repository-format=docker --location=europe-west1 --project "$PROJECT"
+gcloud auth configure-docker europe-west1-docker.pkg.dev
+IMAGE=europe-west1-docker.pkg.dev/$PROJECT/janken/fcc-janken
 docker tag fce/janken "$IMAGE"
 docker push "$IMAGE"          # 出力の sha256:… を控える
 ```
 
-VM はログインせずにイメージを取得します。GitHub の画面で、パッケージを public に変えてください。**public にすると、元に戻せません。**
+公式ガイドのように ghcr.io へ置くこともできますが、その場合はパッケージを public にする必要があり、**元に戻せません。**
 
-### 3. Google Cloud に作る（ここから課金）
+### 3. Google Cloud に作る
 
 ```bash
 gcloud auth application-default login
