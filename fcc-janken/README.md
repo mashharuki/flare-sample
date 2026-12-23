@@ -131,16 +131,63 @@ dig @1.1.1.1 <表示されたホスト名>                       # 数分待っ�
 
 ## 実際のトランザクション（Coston2）
 
-2026-12-23 に `play.sh グー チョキ` を実行した記録です（結果は「Aの勝ち」）。判定したのはテスト用マシンで、本物の TEE ではありません。
+2026-12-23 22:28（日本時間）に `play.sh グー チョキ` を実行した記録です（結果は「Aの勝ち」）。判定したのはテスト用マシンで、本物の TEE ではありません。
 
 | 何をしたか | トランザクション |
 |---|---|
+| 拡張を登録する（`fce.sh deploy`） | [`0x9af6f426…`](https://coston2-explorer.flare.network/tx/0x9af6f426ed233e5866b044692dcd404caca09ce8f3073f624d2065f110dfeafa) |
 | 試合を作る（`createGame`） | [`0x03706f51…`](https://coston2-explorer.flare.network/tx/0x03706f51bd3a7bbb88f14485a752ed29780d3e8ff2ce2fbfa0eaa296247afb41) |
 | 署名を確かめて結果を記録する（`recordResult`） | [`0x2bae1ded…`](https://coston2-explorer.flare.network/tx/0x2bae1ded1a4fb9a05e9b72f812a10186cae0c11563358029eedce62bdeecdaed) |
 
 コントラクトは [`0x2bcf9ca1…`](https://coston2-explorer.flare.network/address/0x2bcf9ca1a2d9085ba270dfbd1c3315f48b50e674)、拡張の ID は 67495 です。`recordResult` に渡したデータは、試合の番号 `1`、結果 `1`（Aの勝ち）、TEE の署名の3つだけです。グーもチョキも、暗号文も入っていません。
 
-実行後、TEE は停止しました。
+### 実行時の出力
+
+`fce` は v0.0.3 です。長い行とビルドのログは省いています。
+
+デプロイと登録（`fce.sh deploy` / `add-version -test` / `governance`）:
+
+```text
+ok    deploy: instructionSender 0x2Bcf9ca1A2d9085bA270dFBd1c3315F48B50e674
+ok    register: extension 67495
+ok    machine owner: 0xcA341CE4902756bF9e96e145014DD0aB36A0Fe8E allowed
+ok    PostRegister.s.sol: run
+ok    version: 0.1.0, 0x194844cf…10fdc2 on TEST_PLATFORM
+ok    governance: 1 of [0xcA341CE4902756bF9e96e145014DD0aB36A0Fe8E] (set)
+```
+
+TEE の起動（`fce.sh run -port 16664 -url …`）:
+
+```text
+ok    stack: up; fcc-proxy's external API at http://127.0.0.1:16664
+ok    machine: TEE 0x932f977D625f8cD94eb609e1AC7CA51470AaD588, …
+ok    url: https://….trycloudflare.com serves the machine
+ok    register: machine 0x932f977D625f8cD94eb609e1AC7CA51470AaD588 registered; …
+ok    attestation: the machine attested 0x4336e76d…40d5ed
+ok    availability: requested 0x3f547325…b21d90 from https://tee-proxy-coston2-1.flare.rocks
+ok    availability: proved
+```
+
+対戦（`play.sh グー チョキ`）:
+
+```text
+1. 試合を作る（チェーン）
+   試合 1 / 判定する TEE 0x932f977D625f8cD94eb609e1AC7CA51470AaD588
+2. 2人の手を暗号化して TEE に送る（チェーンは通らない）
+3. TEE が判定し、結果だけに署名する
+4. 署名を確かめて記録する（チェーン）
+
+結果: Aの勝ち
+```
+
+停止（Ctrl-C）:
+
+```text
+ok    pause: machine 0x932f977D625f8cD94eb609e1AC7CA51470AaD588 paused
+ok    stop: stack removed
+```
+
+最初の2回の `fce run` は、トンネルの名前が DNS に載る前に時間切れになりました。3回目に、上の「4. TEE を動かす」の回避手順で起動できました。デプロイから対戦までに使ったのは、失敗した分も含めて約3 C2FLR です（停止の手数料は含みません）。
 
 ## 未確認のこと
 
