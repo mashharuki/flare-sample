@@ -1,0 +1,7 @@
+# tfstate と tfvars には秘密鍵や API キーが平文で入る
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log

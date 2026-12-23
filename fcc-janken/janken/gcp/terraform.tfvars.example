@@ -1,0 +1,7 @@
+# terraform.tfvars にコピーして書き換える（terraform.tfvars は git に入らない）
+
+project = "YOUR_PROJECT_ID"
+image   = "europe-west1-docker.pkg.dev/YOUR_PROJECT_ID/janken/fcc-janken@sha256:DIGEST"
+
+# ログを見たいときだけ true。true のままではチェーンに登録できない。
+# debug = true
