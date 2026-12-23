@@ -7,7 +7,7 @@
 使うのはテストネットの Coston2 だけです。
 
 > [!WARNING]
-> **この手順で動くのはテスト用のマシンで、本物の TEE ではありません。** `fce run` は手元の Docker でテストモードの `fcc-node` を動かします。流れは本番と同じですが、マシンを動かしている人は鍵もメモリも読めるので、手を見ようと思えば見られます。本当に秘密にするには、[Google Cloud の Confidential Space で動かす](https://dev.flare.network/fcc/guides/deploy-on-gcp)必要があります（このサンプルでは未確認）。
+> **この手順で動くのはテスト用のマシンで、本物の TEE ではありません。** `fce run` は手元の Docker でテストモードの `fcc-node` を動かします。流れは本番と同じですが、マシンを動かしている人は鍵もメモリも読めるので、手を見ようと思えば見られます。本当に秘密にするには、Google Cloud の Confidential Space で動かす必要があります。そのための Terraform は [`janken/gcp/`](janken/gcp/) にあります（実際の Google Cloud では未確認）。
 
 ## 流れ
 
@@ -51,6 +51,7 @@ sequenceDiagram
 | [`janken/internal/app/result.go`](janken/internal/app/result.go) | 結果だけに署名して返す |
 | [`janken/contracts/src/Janken.sol`](janken/contracts/src/Janken.sol) | 試合の作成と、署名の確認・記録 |
 | [`janken/scripts/play.sh`](janken/scripts/play.sh) | 1試合を通しで動かす |
+| [`janken/gcp/`](janken/gcp/) | 本物の TEE（Google Cloud）で動かす。任意 |
 
 それ以外（`pkg/`、`sol/`、`launcher/`、`internal/`、`conformance/`、`Makefile` など）は、公式スターター [`fce-go-scaffold`](https://github.com/flare-foundation/fce-go-scaffold) の共有部分を、コミット `d5b6973` からコピーしたものです（MIT、[`LICENSE`](LICENSE)）。[公式の fork 手順](https://github.com/flare-foundation/fce-go-scaffold/blob/main/docs/fork.md)で、触らないよう決められています。変更は、`go.mod` と `go.sum` から使わない依存を外した点だけです。
 
@@ -191,7 +192,7 @@ ok    stop: stack removed
 
 ## 未確認のこと
 
-- **本物の TEE（Confidential Space）での動作**: 試していません。
+- **本物の TEE（Confidential Space）での動作**: Terraform と登録の手順は [`janken/gcp/`](janken/gcp/) に用意しましたが、`terraform apply` も登録も実行していません。
 - **受付（`fcc-proxy`）の保存期間**: 結果は既定で30分残ると公式ドキュメントにあります。暗号化された手そのものがいつまで残るかは、確認できていません。
 
 ## 制限
