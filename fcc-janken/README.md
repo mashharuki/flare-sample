@@ -91,13 +91,15 @@ fce conformance ./janken
 
 ### 3. デプロイと登録（最初の1回）
 
+このリポジトリの `janken/deployments/coston2.json` は、作者のデプロイの記録です。自分のアカウントで動かすときは、先にこのファイルを別の場所へ移してください。
+
 ```bash
 ./janken/scripts/fce.sh deploy
 ./janken/scripts/fce.sh add-version -test
 ./janken/scripts/fce.sh governance
 ```
 
-[`fce.sh`](janken/scripts/fce.sh) は、公式の `fce` に Coston2 と鍵の指定を足すだけのものです。アドレスは `janken/deployments/coston2.json` に記録されます。
+[`fce.sh`](janken/scripts/fce.sh) は、公式の `fce` に Coston2 と鍵の指定を足すだけのものです。自分のデプロイの記録は、同じ `janken/deployments/coston2.json` に書かれます。
 
 ### 4. TEE を動かす
 
@@ -106,6 +108,14 @@ fce conformance ./janken
 ```
 
 `machine 0x… is in production` と出たら準備完了です。`fce run` は Cloudflare の一時トンネルで受付を公開します。
+
+`didn't serve the machine in 3 minutes` で止まるときは、トンネルの名前が DNS に載るのが間に合っていません。トンネルを先に立て、`dig` で `NOERROR` になってから渡します。
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:16664        # 別のターミナルで。URL が表示される
+dig @1.1.1.1 <表示されたホスト名>                       # 数分待っても NXDOMAIN なら立て直す
+./janken/scripts/fce.sh run -port 16664 -url https://<表示されたホスト名>
+```
 
 ### 5. じゃんけんをする（別のターミナル）
 
@@ -121,12 +131,19 @@ fce conformance ./janken
 
 ## 実際のトランザクション（Coston2）
 
-<!-- TX -->
-**まだ実行していません。** 実行後、ここに `play.sh` が表示するリンクを載せます。
+2026-12-23 に `play.sh グー チョキ` を実行した記録です（結果は「Aの勝ち」）。判定したのはテスト用マシンで、本物の TEE ではありません。
+
+| 何をしたか | トランザクション |
+|---|---|
+| 試合を作る（`createGame`） | [`0x03706f51…`](https://coston2-explorer.flare.network/tx/0x03706f51bd3a7bbb88f14485a752ed29780d3e8ff2ce2fbfa0eaa296247afb41) |
+| 署名を確かめて結果を記録する（`recordResult`） | [`0x2bae1ded…`](https://coston2-explorer.flare.network/tx/0x2bae1ded1a4fb9a05e9b72f812a10186cae0c11563358029eedce62bdeecdaed) |
+
+コントラクトは [`0x2bcf9ca1…`](https://coston2-explorer.flare.network/address/0x2bcf9ca1a2d9085ba270dfbd1c3315f48b50e674)、拡張の ID は 67495 です。`recordResult` に渡したデータは、試合の番号 `1`、結果 `1`（Aの勝ち）、TEE の署名の3つだけです。グーもチョキも、暗号文も入っていません。
+
+実行後、TEE は停止しました。
 
 ## 未確認のこと
 
-- **Coston2 での通しの動作**: 上のとおり、まだ実行していません。TEE 側のプログラム、スクリプトが作るメッセージ、コントラクトの署名検証は、公式の偽 TEE（`internal/fakenode`）とモックを使って確かめています。
 - **本物の TEE（Confidential Space）での動作**: 試していません。
 - **受付（`fcc-proxy`）の保存期間**: 結果は既定で30分残ると公式ドキュメントにあります。暗号化された手そのものがいつまで残るかは、確認できていません。
 

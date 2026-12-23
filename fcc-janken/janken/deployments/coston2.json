@@ -1,0 +1,23 @@
+{
+  "chainId": 114,
+  "flareTeeManager": "0x1a9c4a0f9d76c0b1d91d22e24e573a9b377618ae",
+  "deployer": "0xca341ce4902756bf9e96e145014dd0ab36a0fe8e",
+  "instructionSender": "0x2bcf9ca1a2d9085ba270dfbd1c3315f48b50e674",
+  "registerTx": "0x9af6f426ed233e5866b044692dcd404caca09ce8f3073f624d2065f110dfeafa",
+  "extensionId": 67495,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "codeHash": "0x194844cf417dde867073e5ab7199fa4d21fd82b5dbe2bdea8b3d7fc18d10fdc2",
+      "platforms": [
+        "TEST_PLATFORM"
+      ]
+    }
+  ],
+  "governance": {
+    "signers": [
+      "0xca341ce4902756bf9e96e145014dd0ab36a0fe8e"
+    ],
+    "threshold": 1
+  }
+}
