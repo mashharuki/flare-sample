@@ -4,6 +4,7 @@
 #   ./janken/scripts/play.sh グー チョキ
 #
 # トランザクションは .env の PRIVATE_KEY で署名する。
+# Google Cloud の TEE で遊ぶときは gcp/gcp.sh play から呼ばれる（PROXY_URL と DIRECT_API_KEY が渡る）。
 # プレイヤー2人の鍵は毎回作って捨てる。手を出すのにガスは要らないので、残高も要らない。
 set -euo pipefail
 cd "$(dirname "$0")/../.." # fcc-janken/
@@ -42,7 +43,11 @@ manager=$(jq -r .flareTeeManager "$RECORD")
 # direct <コマンド> <hex>: TEE に直接送り、署名を確かめた結果のデータだけを返す
 direct() {
   local out
-  out=$(fce direct -chain coston2 ./janken JANKEN "$1" "$2") || {
+  if [ -n "${PROXY_URL:-}" ]; then
+    out=$(go run ./janken/gcp/machine direct JANKEN "$1" "$2")
+  else
+    out=$(fce direct -chain coston2 ./janken JANKEN "$1" "$2")
+  fi || {
     echo "$out" >&2
     return 1
   }
@@ -75,6 +80,11 @@ echo "   試合 $GAME_ID / 判定する TEE $TEE_ID"
 
 proxy=$(cast call --json --rpc-url "$RPC" "$manager" 'getTeeMachine(address)((address,address,string))' "$TEE_ID" |
   jq -r '.[0]' | grep -o 'https\{0,1\}://[^" )]*')
+# 別のマシンが選ばれたら、そこへ API キーを送らずに止める
+[ -z "${PROXY_URL:-}" ] || [ "$proxy" = "$PROXY_URL" ] || {
+  echo "Google Cloud のマシンではなく $proxy が選ばれました。ほかのマシンを停止してください" >&2
+  exit 1
+}
 TEE_PUBKEY=$(curl -fsS "$proxy/info" | jq -c .teeInfo.publicKey)
 export TEE_ID TEE_PUBKEY GAME_ID PLAYER_A PLAYER_B
 
